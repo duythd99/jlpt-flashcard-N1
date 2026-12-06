@@ -17,8 +17,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         :root[data-theme="light"] {
             --bg-color: #F0F7FF;
@@ -308,6 +306,42 @@
         .color-picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; text-align: left; font-size: 12px; }
         .picker-item { display: flex; flex-direction: column; gap: 2px; }
         .picker-item input { width: 100%; height: 30px; border: 1px solid var(--border-color); border-radius: 6px; cursor: pointer; background: transparent; }
+
+        .share-code-box {
+            width: 100%;
+            min-height: 82px;
+            max-height: 120px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 8px;
+            font-family: monospace;
+            font-size: 11px;
+            box-sizing: border-box;
+            resize: none;
+            outline: none;
+            word-break: break-all;
+        }
+        .share-code-box:focus { border-color: var(--primary); }
+        .share-row-btns { display: flex; gap: 8px; margin-top: 8px; }
+        .share-small-btn {
+            flex: 1;
+            padding: 8px 6px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1.5px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            transition: all 0.2s;
+        }
+        .share-small-btn.primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+        }
     </style>
 </head>
 <body>
@@ -582,30 +616,37 @@
     </div>
 </div>
 
-<button id="sync-fab" style="position: fixed; bottom: 20px; right: 20px; z-index: 1999; background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;" title="Đồng bộ giữa Laptop và Điện thoại">🔄</button>
+<!-- Nút & Modal Chia Sẻ Tiến Độ (Không cần cùng mạng cục bộ) -->
+<button id="share-fab" style="position: fixed; bottom: 20px; right: 20px; z-index: 1999; background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 19px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;" title="Chia sẻ tiến độ giữa máy tính và điện thoại">📤</button>
 
-<div id="sync-modal" class="modal-overlay" onclick="closeSyncModal()">
-    <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 350px; padding: 20px 16px;">
-        <span class="modal-close" onclick="closeSyncModal()">&times;</span>
-        <h3 style="color: var(--primary); margin-top: 0; margin-bottom: 6px; font-size: 18px;">Đồng Bộ Thiết Bị 🔄</h3>
-        <p style="font-size: 12px; color: var(--text-muted); margin: 0 0 12px 0; line-height: 1.3;">Hợp nhất tiến độ học tập. Có thể kết nối qua Bluetooth, 4G, hoặc các mạng Wifi khác nhau.</p>
+<div id="share-modal" class="modal-overlay" onclick="closeShareModal()">
+    <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 365px; padding: 20px 16px;">
+        <span class="modal-close" onclick="closeShareModal()">&times;</span>
+        <h3 style="color: var(--primary); margin-top: 0; margin-bottom: 6px; font-size: 18px;">Chia Sẻ Tiến Độ 📤</h3>
+        <p style="font-size: 12px; color: var(--text-muted); margin: 0 0 12px 0; line-height: 1.35;">Chuyển tiến độ giữa máy tính và điện thoại ở bất kỳ đâu (không cần cùng mạng Wifi/cục bộ).</p>
         
-        <div style="margin: 12px 0; text-align: left;">
-            <span style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px; color: var(--text-color);">Mã số 6 chữ số của thiết bị này:</span>
-            <div id="sync-my-id" style="background: var(--bg-color); color: var(--text-color); padding: 8px; border-radius: 8px; font-family: monospace; font-weight: bold; border: 1px dashed var(--border-color); text-align: center; font-size: 18px; letter-spacing: 2px;">------</div>
+        <div style="margin: 10px 0; text-align: left;">
+            <span style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px; color: var(--text-color);">1. Mã tiến độ của thiết bị này:</span>
+            <textarea id="share-export-code" class="share-code-box" readonly onclick="this.select()"></textarea>
+            <div class="share-row-btns">
+                <button type="button" class="share-small-btn primary" onclick="copyShareCode()">📋 Sao chép mã</button>
+                <button type="button" class="share-small-btn" onclick="downloadProgressFile()">💾 Tải file .json</button>
+            </div>
         </div>
         
-        <div id="sync-qrcode-container" style="display: flex; justify-content: center; margin: 12px 0; background: white; padding: 8px; border-radius: 8px; width: fit-content; margin-left: auto; margin-right: auto; box-shadow: 0 2px 6px rgba(0,0,0,0.15);"></div>
+        <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 12px 0;">
         
-        <hr class="modal-divider" style="margin: 12px 0;">
-        
-        <div style="margin: 12px 0; text-align: left;">
-            <label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px; color: var(--text-color);">Nhập mã số thiết bị đối phương:</label>
-            <input type="text" id="sync-remote-id" class="game-input" style="font-size: 15px; padding: 8px; height: auto; font-family: monospace; letter-spacing: 1px;" placeholder="Nhập mã 6 số của máy kia..." maxlength="6">
+        <div style="margin: 10px 0; text-align: left;">
+            <label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px; color: var(--text-color);">2. Dán mã tiến độ từ máy kia để hợp nhất:</label>
+            <textarea id="share-import-code" class="share-code-box" placeholder="Dán mã tiến độ nhận được từ máy tính/điện thoại vào đây..."></textarea>
+            <div class="share-row-btns">
+                <button type="button" class="share-small-btn primary" onclick="importShareCode()">📥 Nạp & Hợp nhất mã</button>
+                <label for="share-file-input" class="share-small-btn" style="text-align:center;">📂 Nạp file .json</label>
+                <input type="file" id="share-file-input" accept=".json,application/json" style="display:none;" onchange="handleProgressFileUpload(event)">
+            </div>
         </div>
         
-        <button id="sync-action-btn" class="nav-btn btn-prev" style="width: 100%; padding: 10px; font-size: 13px;" onclick="connectToPeer()">Kết nối & Trộn dữ liệu</button>
-        <p id="sync-status-text" style="font-size: 12px; margin: 8px 0 0 0; font-weight: bold; color: var(--accent); min-height: 15px;"></p>
+        <p id="share-status-text" style="font-size: 12px; margin: 8px 0 0 0; font-weight: bold; color: var(--accent); min-height: 16px;"></p>
     </div>
 </div>
 
@@ -895,6 +936,95 @@
         document.getElementById('badge-easy').innerText = counts.easy;
     }
 
+    function syncFilteredListWithoutReset() {
+        const full = db[currentSheetName] || [];
+        const isOnlyBookmarked = document.getElementById('only-bookmarked').checked;
+        const levelSelect = document.getElementById('level-filter');
+        let selectedLevel = levelSelect.value;
+
+        let filtered = full.filter(w => {
+            const matchStarred = !isOnlyBookmarked || w.starred;
+            const matchLevel = selectedLevel === 'all' || getWordDifficulty(w) === selectedLevel;
+            return matchStarred && matchLevel;
+        });
+
+        // Nếu đang ở mục "Học lại" và không còn từ nào nữa thì tự động tắt bộ lọc nhóm từ (trở về mục Tất cả)
+        if (selectedLevel === 'again' && filtered.length === 0) {
+            levelSelect.value = 'all';
+            selectedLevel = 'all';
+            filtered = full.filter(w => !isOnlyBookmarked || w.starred);
+
+            if (filtered.length === 0 && isOnlyBookmarked) {
+                document.getElementById('only-bookmarked').checked = false;
+                filtered = [...full];
+            }
+
+            currentList = filtered;
+            if (activeWordIndex >= currentList.length) activeWordIndex = 0;
+
+            let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
+            if (candidates.length === 0) candidates = [...currentList];
+            typingPool = shuffleArray(candidates);
+
+            filterManagerList();
+            updateDifficultyCounters();
+            return true;
+        }
+
+        currentList = filtered;
+        if (activeWordIndex >= currentList.length) activeWordIndex = 0;
+        filterManagerList();
+        return false;
+    }
+
+    function markWordAgainFromTyping(wordObj) {
+        if (!wordObj) return;
+        const now = Date.now();
+        wordObj.difficulty = 'again';
+        wordObj.interval = 1;
+        wordObj.ease = Math.max(1.3, (wordObj.ease || 2.5) - 0.2);
+        wordObj.nextReview = now + 60 * 1000;
+
+        // Đồng bộ trạng thái trên bản ghi gốc trong db nếu khác tham chiếu
+        const sheetWords = db[currentSheetName] || [];
+        const dbWord = sheetWords.find(w => w.kanji === wordObj.kanji && (w.kana || '') === (wordObj.kana || '')) || sheetWords.find(w => w.kanji === wordObj.kanji);
+        if (dbWord && dbWord !== wordObj) {
+            dbWord.difficulty = 'again';
+            dbWord.interval = wordObj.interval;
+            dbWord.ease = wordObj.ease;
+            dbWord.nextReview = wordObj.nextReview;
+        }
+
+        saveToLocalStorage();
+        updateDifficultyCounters();
+        syncFilteredListWithoutReset();
+    }
+
+    function removeWordAgainFromTyping(wordObj) {
+        if (!wordObj) return;
+        const sheetWords = db[currentSheetName] || [];
+        const dbWord = sheetWords.find(w => w.kanji === wordObj.kanji && (w.kana || '') === (wordObj.kana || '')) || sheetWords.find(w => w.kanji === wordObj.kanji);
+
+        const targets = [wordObj];
+        if (dbWord && dbWord !== wordObj) targets.push(dbWord);
+
+        let changed = false;
+        targets.forEach(t => {
+            if (getWordDifficulty(t) === 'again') {
+                t.difficulty = 'unlearned';
+                t.interval = 0;
+                t.nextReview = 0;
+                changed = true;
+            }
+        });
+
+        if (changed) {
+            saveToLocalStorage();
+            updateDifficultyCounters();
+            syncFilteredListWithoutReset();
+        }
+    }
+
     function loadSheet() {
         const selectVal = document.getElementById('lesson-select').value;
         currentSheetName = selectVal || Object.keys(db).filter(k => k !== '_amHanViet')[0];
@@ -966,8 +1096,13 @@
             renderManagerList();
         }
         if(tabId === 'tab-typing') { 
+            syncFilteredListWithoutReset();
             resetTypingCounters();
             setTimeout(() => document.getElementById('type-input').focus(), 150); 
+        }
+        if(tabId === 'tab-flashcard') {
+            syncFilteredListWithoutReset();
+            updateFlashcard();
         }
     }
 
@@ -1285,12 +1420,14 @@
         if (v === correctKana.toLowerCase()) { 
             typingStats.correct += 1; 
             updateTypingStatsUI();
+            removeWordAgainFromTyping(typeCurrent);
             fb.style.color = 'var(--text-color)'; 
             fb.innerHTML = `Đúng! 🎉 <span class="type-answer-highlight">${correctKana}</span>${hvBadge}`; 
             typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, status: 'Đúng', color: 'var(--text-color)' });
         } else { 
             typingStats.wrong += 1; 
             updateTypingStatsUI();
+            markWordAgainFromTyping(typeCurrent);
             fb.style.color = 'var(--text-color)'; 
             fb.innerHTML = `Sai! <span class="type-answer-highlight">${correctKana}</span>${hvBadge}`; 
             typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, status: 'Sai', color: 'var(--text-color)' });
@@ -1316,6 +1453,7 @@
         typingStats.total += 1; 
         typingStats.wrong += 1; 
         updateTypingStatsUI();
+        markWordAgainFromTyping(typeCurrent);
 
         const fb = document.getElementById('type-feedback');
         fb.style.fontSize = '20px';
@@ -1483,180 +1621,216 @@
     function closeKanjiPopup() { document.getElementById('kanji-popup').style.display = 'none'; }
 </script>
 <script>
-    let syncPeer = null;
-    let syncConn = null;
+    // Chức năng Chia sẻ tiến độ giữa máy tính và điện thoại (không cần cùng mạng cục bộ)
+    document.getElementById('share-fab').addEventListener('click', openShareModal);
 
-    document.getElementById('sync-fab').addEventListener('click', openSyncModal);
-
-    function openSyncModal() {
-        document.getElementById('sync-modal').style.display = 'flex';
-        if (!syncPeer) {
-            initSyncPeer();
+    function buildProgressExportPayload() {
+        const progressDb = {};
+        for (const sheet in db) {
+            if (sheet === '_amHanViet') {
+                progressDb[sheet] = db[sheet];
+                continue;
+            }
+            if (!Array.isArray(db[sheet])) continue;
+            progressDb[sheet] = db[sheet].map(w => ({
+                kanji: w.kanji,
+                kana: w.kana || '',
+                flipCount: w.flipCount || 0,
+                starred: !!w.starred,
+                difficulty: w.difficulty || 'unlearned',
+                interval: w.interval || 0,
+                ease: w.ease || 2.5,
+                nextReview: w.nextReview || 0
+            }));
         }
+        return {
+            version: 1,
+            exportedAt: Date.now(),
+            theme: localStorage.getItem('app_theme') || 'light',
+            db: progressDb
+        };
     }
 
-    function closeSyncModal() {
-        document.getElementById('sync-modal').style.display = 'none';
-    }
-
-    function initSyncPeer() {
-        const statusText = document.getElementById('sync-status-text');
-        statusText.innerText = "Đang cấp mã định danh ngắn...";
-        const shortId = Math.floor(100000 + Math.random() * 900000).toString();
-        syncPeer = new Peer(shortId);
-        
-        syncPeer.on('open', function(id) {
-            document.getElementById('sync-my-id').innerText = id;
-            statusText.innerText = "Sẵn sàng liên kết mạng chéo!";
-            
-            const qrContainer = document.getElementById('sync-qrcode-container');
-            qrContainer.innerHTML = "";
-            new QRCode(qrContainer, {
-                text: id,
-                width: 110,
-                height: 110,
-                colorDark : "#000000",
-                colorLight : "#ffffff"
-            });
-        });
-        
-        syncPeer.on('connection', function(conn) {
-            syncConn = conn;
-            setupConnectionListeners(false);
-        });
-        
-        syncPeer.on('error', function(err) {
-            if (err.type === 'unavailable-id') {
-                console.log("Mã số trùng lặp trên hệ thống tín hiệu, đang tạo mã mới...");
-                initSyncPeer();
-            } else {
-                statusText.innerText = "Lỗi kết nối: " + err.type;
-                console.error(err);
-            }
-        });
-    }
-
-    function connectToPeer() {
-        const remoteId = document.getElementById('sync-remote-id').value.trim();
-        const statusText = document.getElementById('sync-status-text');
-        if (!remoteId || remoteId.length < 4) {
-            alert("Vui lòng nhập đúng mã số kết nối (4 đến 6 chữ số)!");
-            return;
+    function encodeProgressShareCode(payloadObj) {
+        const jsonStr = JSON.stringify(payloadObj);
+        const bytes = new TextEncoder().encode(jsonStr);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
         }
-        statusText.innerText = "Đang bắt tay kết nối toàn cầu P2P...";
-        syncConn = syncPeer.connect(remoteId);
-        setupConnectionListeners(true);
+        return 'N1PROG1:' + btoa(binary);
     }
 
-    function setupConnectionListeners(isInitiator) {
-        const statusText = document.getElementById('sync-status-text');
-        
-        syncConn.on('open', function() {
-            statusText.innerText = "Liên kết thành công! Đang trao đổi gói dữ liệu...";
-            if (isInitiator) {
-                const localData = {};
-                for (let i = 0; i < localStorage.length; i++) {
-                    const k = localStorage.key(i);
-                    localData[k] = localStorage.getItem(k);
-                }
-                syncConn.send({ type: 'SYNC_REQUEST', payload: localData });
-            }
-        });
-        
-        syncConn.on('data', function(data) {
-            if (!data) return;
-            
-            if (data.type === 'SYNC_REQUEST') {
-                statusText.innerText = "Đang xử lý hợp nhất tiến trình...";
-                const localDataBeforeMerge = {};
-                for (let i = 0; i < localStorage.length; i++) {
-                    const k = localStorage.key(i);
-                    localDataBeforeMerge[k] = localStorage.getItem(k);
-                }
-                executeSmartMerge(data.payload);
-                syncConn.send({ type: 'SYNC_RESPONSE', payload: localDataBeforeMerge });
-                statusText.innerText = "Đồng bộ thành công! Đang làm mới ứng dụng...";
-                setTimeout(() => { window.location.reload(); }, 1200);
-            }
-            
-            if (data.type === 'SYNC_RESPONSE') {
-                statusText.innerText = "Đang thực thi cấu trúc phản hồi...";
-                executeSmartMerge(data.payload);
-                statusText.innerText = "Đồng bộ thành công! Đang làm mới ứng dụng...";
-                setTimeout(() => { window.location.reload(); }, 1200);
-            }
-        });
-        
-        syncConn.on('close', function() {
-            statusText.innerText = "Đường truyền tín hiệu đã ngắt.";
-        });
+    function decodeProgressShareCode(rawInput) {
+        if (!rawInput) throw new Error("Mã tiến độ trống");
+        const trimmed = rawInput.trim();
+        if (trimmed.startsWith('{')) {
+            return JSON.parse(trimmed);
+        }
+        const base64Part = trimmed.startsWith('N1PROG1:') ? trimmed.slice(8) : trimmed;
+        const binary = atob(base64Part.replace(/\s+/g, ''));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        return JSON.parse(jsonStr);
     }
 
-    function executeSmartMerge(incomingStorage) {
+    function openShareModal() {
+        const statusEl = document.getElementById('share-status-text');
+        statusEl.innerText = '';
+        document.getElementById('share-import-code').value = '';
         try {
-            if (!incomingStorage) return;
-            
-            if (incomingStorage['app_theme'] && !localStorage.getItem('app_theme')) {
-                localStorage.setItem('app_theme', incomingStorage['app_theme']);
-            }
-            
-            let incomingDbRaw = incomingStorage['jlpt_kanji_db'];
-            if (!incomingDbRaw) return;
-            
-            let incomingDb = JSON.parse(incomingDbRaw);
-            let currentDb = JSON.parse(localStorage.getItem('jlpt_kanji_db')) || {};
-            
-            for (const sheet in incomingDb) {
-                if (sheet === '_amHanViol') continue;
-                if (sheet === '_amHanViet') {
-                    if (!currentDb['_amHanViet']) currentDb['_amHanViet'] = {};
-                    Object.assign(currentDb['_amHanViet'], incomingDb['_amHanViet']);
-                    continue;
-                }
-                
-                if (!currentDb[sheet]) {
-                    currentDb[sheet] = incomingDb[sheet];
-                    continue;
-                }
-                
-                const localArr = currentDb[sheet];
-                const remoteArr = incomingDb[sheet];
-                
-                remoteArr.forEach(remoteWord => {
-                    const localWord = localArr.find(w => w.kanji === remoteWord.kanji);
-                    if (localWord) {
-                        if ((remoteWord.flipCount || 0) > (localWord.flipCount || 0)) {
-                            localWord.flipCount = remoteWord.flipCount;
-                        }
-                        if (remoteWord.starred) {
-                            localWord.starred = true;
-                        }
-                        if (remoteWord.exampleJp && !localWord.exampleJp) localWord.exampleJp = remoteWord.exampleJp;
-                        if (remoteWord.exampleVi && !localWord.exampleVi) localWord.exampleVi = remoteWord.exampleVi;
-
-                        if (remoteWord.difficulty && !localWord.difficulty) {
-                            localWord.difficulty = remoteWord.difficulty;
-                            localWord.interval = remoteWord.interval;
-                            localWord.ease = remoteWord.ease;
-                            localWord.nextReview = remoteWord.nextReview;
-                        } else if (remoteWord.difficulty && localWord.difficulty) {
-                            if ((remoteWord.nextReview || 0) > (localWord.nextReview || 0)) {
-                                localWord.difficulty = remoteWord.difficulty;
-                                localWord.interval = remoteWord.interval;
-                                localWord.ease = remoteWord.ease;
-                                localWord.nextReview = remoteWord.nextReview;
-                            }
-                        }
-                    } else {
-                        localArr.push(remoteWord);
-                    }
-                });
-            }
-            
-            localStorage.setItem('jlpt_kanji_db', JSON.stringify(currentDb));
+            const payload = buildProgressExportPayload();
+            document.getElementById('share-export-code').value = encodeProgressShareCode(payload);
         } catch (err) {
-            console.error("Lỗi đồng bộ trộn dữ liệu hệ thống:", err);
+            document.getElementById('share-export-code').value = '';
+            statusEl.innerText = 'Không thể tạo mã tiến độ: ' + err.message;
         }
+        document.getElementById('share-modal').style.display = 'flex';
+    }
+
+    function closeShareModal() {
+        document.getElementById('share-modal').style.display = 'none';
+    }
+
+    async function copyShareCode() {
+        const ta = document.getElementById('share-export-code');
+        const statusEl = document.getElementById('share-status-text');
+        if (!ta.value) return;
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(ta.value);
+            } else {
+                ta.select();
+                document.execCommand('copy');
+            }
+            statusEl.style.color = 'var(--success)';
+            statusEl.innerText = 'Đã sao chép mã tiến độ! Hãy gửi sang thiết bị kia.';
+        } catch (err) {
+            ta.select();
+            statusEl.style.color = 'var(--accent)';
+            statusEl.innerText = 'Hãy nhấn giữ/Copy thủ công đoạn mã đã bôi đen.';
+        }
+    }
+
+    function downloadProgressFile() {
+        const statusEl = document.getElementById('share-status-text');
+        try {
+            const payload = buildProgressExportPayload();
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `jlpt-n1-tien-do-${dateStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            statusEl.style.color = 'var(--success)';
+            statusEl.innerText = 'Đã tải file tiến độ .json!';
+        } catch (err) {
+            statusEl.style.color = 'var(--error)';
+            statusEl.innerText = 'Lỗi xuất file: ' + err.message;
+        }
+    }
+
+    function mergeImportedProgressPayload(parsed) {
+        const incomingDb = parsed && parsed.db ? parsed.db : parsed;
+        if (!incomingDb || typeof incomingDb !== 'object') {
+            throw new Error("Dữ liệu tiến độ không hợp lệ");
+        }
+
+        if (parsed && parsed.theme && !localStorage.getItem('app_theme')) {
+            localStorage.setItem('app_theme', parsed.theme);
+        }
+
+        for (const sheet in incomingDb) {
+            if (sheet === '_amHanViet') {
+                if (!db['_amHanViet']) db['_amHanViet'] = {};
+                Object.assign(db['_amHanViet'], incomingDb['_amHanViet']);
+                continue;
+            }
+            if (!Array.isArray(incomingDb[sheet])) continue;
+
+            if (!db[sheet]) {
+                db[sheet] = incomingDb[sheet];
+                continue;
+            }
+
+            const localArr = db[sheet];
+            const remoteArr = incomingDb[sheet];
+
+            remoteArr.forEach(remoteWord => {
+                if (!remoteWord || !remoteWord.kanji) return;
+                const localWord = localArr.find(w => w.kanji === remoteWord.kanji);
+                if (localWord) {
+                    if ((remoteWord.flipCount || 0) > (localWord.flipCount || 0)) {
+                        localWord.flipCount = remoteWord.flipCount;
+                    }
+                    if (remoteWord.starred) {
+                        localWord.starred = true;
+                    }
+                    if (remoteWord.exampleJp && !localWord.exampleJp) localWord.exampleJp = remoteWord.exampleJp;
+                    if (remoteWord.exampleVi && !localWord.exampleVi) localWord.exampleVi = remoteWord.exampleVi;
+
+                    if (remoteWord.difficulty && !localWord.difficulty) {
+                        localWord.difficulty = remoteWord.difficulty;
+                        localWord.interval = remoteWord.interval || 0;
+                        localWord.ease = remoteWord.ease || 2.5;
+                        localWord.nextReview = remoteWord.nextReview || 0;
+                    } else if (remoteWord.difficulty && localWord.difficulty) {
+                        if ((remoteWord.nextReview || 0) > (localWord.nextReview || 0)) {
+                            localWord.difficulty = remoteWord.difficulty;
+                            localWord.interval = remoteWord.interval || 0;
+                            localWord.ease = remoteWord.ease || 2.5;
+                            localWord.nextReview = remoteWord.nextReview || 0;
+                        }
+                    }
+                } else {
+                    localArr.push(remoteWord);
+                }
+            });
+        }
+
+        saveToLocalStorage();
+    }
+
+    function importShareCode() {
+        const rawCode = document.getElementById('share-import-code').value;
+        const statusEl = document.getElementById('share-status-text');
+        try {
+            const parsed = decodeProgressShareCode(rawCode);
+            mergeImportedProgressPayload(parsed);
+            statusEl.style.color = 'var(--success)';
+            statusEl.innerText = 'Hợp nhất tiến độ thành công! Đang cập nhật...';
+            setTimeout(() => { window.location.reload(); }, 900);
+        } catch (err) {
+            statusEl.style.color = 'var(--error)';
+            statusEl.innerText = 'Mã không hợp lệ: ' + err.message;
+        }
+    }
+
+    function handleProgressFileUpload(e) {
+        const file = e.target.files && e.target.files[0];
+        const statusEl = document.getElementById('share-status-text');
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            try {
+                const parsed = JSON.parse(event.target.result);
+                mergeImportedProgressPayload(parsed);
+                statusEl.style.color = 'var(--success)';
+                statusEl.innerText = 'Nạp file tiến độ thành công! Đang cập nhật...';
+                setTimeout(() => { window.location.reload(); }, 900);
+            } catch (err) {
+                statusEl.style.color = 'var(--error)';
+                statusEl.innerText = 'Lỗi đọc file .json: ' + err.message;
+            }
+        };
+        reader.readAsText(file);
     }
 </script>
 </body>
