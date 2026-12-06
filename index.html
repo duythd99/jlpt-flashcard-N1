@@ -423,7 +423,7 @@
                 <span id="type-hint" class="quiz-hint-text blur-box" onclick="revealBlur(event, this)">-</span>
             </div>
             
-            <p id="type-feedback" style="text-align:center; font-weight:bold; font-size:13px; height:18px; margin: 0;"></p>
+            <p id="type-feedback" style="text-align:center; font-weight:bold; font-size:13px; min-height:18px; line-height:1.35; margin: 0;"></p>
             
             <input type="text" id="type-input" class="game-input" placeholder="Nhập cách đọc Hiragana/Kana..." onkeydown="checkTyping(event)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
             
@@ -494,16 +494,17 @@
 
 <!-- Modal Lịch sử Gõ từ -->
 <div id="typing-history-modal" class="modal-overlay" onclick="closeTypingHistory()">
-    <div class="modal-content" onclick="event.stopPropagation()" style="max-height: 75vh; display: flex; flex-direction: column; width: 90%; max-width: 400px; padding: 16px;">
+    <div class="modal-content" onclick="event.stopPropagation()" style="max-height: 75vh; display: flex; flex-direction: column; width: 92%; max-width: 415px; padding: 16px;">
         <span class="modal-close" onclick="closeTypingHistory()">&times;</span>
         <h3 style="margin-top: 0; margin-bottom: 10px; color: var(--text-color); font-size: 16px;"> Lịch sử gõ từ</h3>
         <div style="flex: 1; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-color);">
-            <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
                 <thead style="position: sticky; top: 0; background: var(--blur-bg); z-index: 10;">
                     <tr>
-                        <th style="padding: 8px; border-bottom: 1px solid var(--border-color);">Từ vựng</th>
-                        <th style="padding: 8px; border-bottom: 1px solid var(--border-color);">Đã nhập</th>
-                        <th style="padding: 8px; border-bottom: 1px solid var(--border-color);">Kết quả</th>
+                        <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Từ vựng</th>
+                        <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Đã nhập</th>
+                        <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Cách đọc đúng</th>
+                        <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Kết quả</th>
                     </tr>
                 </thead>
                 <tbody id="type-history-tbody"></tbody>
@@ -936,7 +937,10 @@
             document.getElementById('vocab-search-input').value = '';
             renderManagerList();
         }
-        if(tabId === 'tab-typing') { updateTypingStatsUI(); setTimeout(() => document.getElementById('type-input').focus(), 150); }
+        if(tabId === 'tab-typing') { 
+            resetTypingCounters();
+            setTimeout(() => document.getElementById('type-input').focus(), 150); 
+        }
     }
 
     function updateFlashcard() {
@@ -1084,7 +1088,9 @@
         currentList[activeWordIndex].starred = !currentList[activeWordIndex].starred; 
         saveToLocalStorage(); 
         updateStarUI(); 
-        resetTypingCounters();
+        if (document.getElementById('only-bookmarked').checked) {
+            filterData();
+        }
     }
     
     function updateStarUI() {
@@ -1116,12 +1122,21 @@
     function speakExampleJpText(e, elementId) { if(e) e.stopPropagation(); const text = document.getElementById(elementId).innerText; speakJapaneseText(e, text); }
     function revealBlur(e, el) { if(e) e.stopPropagation(); el.classList.toggle('revealed'); }
 
+    function shuffleArray(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
     let typeCurrent = null;
     function resetTypingCounters() { 
         typingStats = { correct: 0, wrong: 0, total: 0 }; 
         let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
         if (candidates.length === 0) candidates = [...currentList];
-        typingPool = [...candidates].sort(() => Math.random() - 0.5);
+        typingPool = shuffleArray(candidates);
         updateTypingStatsUI(); 
         loadNextType(); 
     }
@@ -1134,8 +1149,9 @@
     
     function loadNextType() { 
         if (typingPool.length === 0) {
+            typeCurrent = null;
             document.getElementById('type-q').innerText = "Hoàn thành!"; 
-            document.getElementById('type-hint').innerText = "Đã gõ hết toàn bộ từ vựng!";
+            document.getElementById('type-hint').innerText = "Đã gõ hết toàn bộ từ vựng trong nhóm lọc!";
             document.getElementById('type-hint').classList.add('revealed');
             const i = document.getElementById('type-input');
             i.value = ''; i.disabled = true;
@@ -1144,7 +1160,8 @@
             openTypingHistory();
             return;
         }
-        typeCurrent = typingPool.pop(); 
+        const randIdx = Math.floor(Math.random() * typingPool.length);
+        typeCurrent = typingPool.splice(randIdx, 1)[0]; 
         document.getElementById('type-q').innerText = typeCurrent.kanji; 
         document.getElementById('type-hint').innerText = typeCurrent.meaning;
         document.getElementById('type-hint').classList.remove('revealed');
@@ -1154,6 +1171,7 @@
     
     function checkTyping(e) { 
         if (e.key === 'Enter' || e.keyCode === 13) { 
+            if (!typeCurrent) return;
             const i = document.getElementById('type-input'); 
             const v = i.value.trim().toLowerCase(); 
             if (!v) return;
@@ -1162,18 +1180,19 @@
             i.disabled = true; 
             typingStats.total += 1;
             document.getElementById('type-hint').classList.add('revealed');
+            const correctKana = typeCurrent.kana || typeCurrent.kanji;
 
-            if (v === typeCurrent.kana.toLowerCase()) { 
+            if (v === correctKana.toLowerCase()) { 
                 typingStats.correct += 1; updateTypingStatsUI();
                 document.getElementById('type-feedback').style.color = 'var(--text-color)'; 
-                document.getElementById('type-feedback').innerText = 'Chính xác! 🎉'; 
-                typeHistoryList.unshift({ word: typeCurrent.kanji, kana: typeCurrent.kana, input: i.value.trim(), status: 'Đúng', color: 'var(--text-color)' });
+                document.getElementById('type-feedback').innerHTML = `Chính xác! 🎉 <span style="color:var(--primary);">(${correctKana})</span>`; 
+                typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: i.value.trim(), status: 'Đúng', color: 'var(--text-color)' });
                 setTimeout(loadNextType, 800); 
             } else { 
                 typingStats.wrong += 1; updateTypingStatsUI();
                 document.getElementById('type-feedback').style.color = 'var(--text-color)'; 
-                document.getElementById('type-feedback').innerText = `Sai rồi! Đáp án: ${typeCurrent.kana}`; 
-                typeHistoryList.unshift({ word: typeCurrent.kanji, kana: typeCurrent.kana, input: i.value.trim(), status: 'Sai', color: 'var(--text-color)' });
+                document.getElementById('type-feedback').innerHTML = `Sai rồi! Cách đọc đúng: <span style="color:var(--primary);">${correctKana}</span>`; 
+                typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: i.value.trim(), status: 'Sai', color: 'var(--text-color)' });
                 setTimeout(loadNextType, 1800); 
             } 
         } 
@@ -1181,12 +1200,13 @@
 
     function skipTyping() {
         if (!typeCurrent) return;
+        const correctKana = typeCurrent.kana || typeCurrent.kanji;
         typingStats.total += 1; typingStats.wrong += 1; updateTypingStatsUI();
         document.getElementById('type-feedback').style.color = 'var(--text-muted)';
-        document.getElementById('type-feedback').innerText = `Đáp án đúng: ${typeCurrent.kana}`;
+        document.getElementById('type-feedback').innerHTML = `Cách đọc đúng: <span style="color:var(--primary);">${correctKana}</span>`;
         document.getElementById('type-hint').classList.add('revealed');
         document.getElementById('type-input').disabled = true;
-        typeHistoryList.unshift({ word: typeCurrent.kanji, kana: typeCurrent.kana, input: '(Bỏ qua)', status: 'Qua', color: 'var(--text-muted)' });
+        typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: '(Bỏ qua)', status: 'Qua', color: 'var(--text-muted)' });
         setTimeout(loadNextType, 1200);
     }
 
@@ -1194,14 +1214,15 @@
         const tbody = document.getElementById('type-history-tbody');
         tbody.innerHTML = '';
         if (typeHistoryList.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:20px; color:var(--text-muted);">Chưa có lịch sử gõ từ.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px; color:var(--text-muted);">Chưa có lịch sử gõ từ.</td></tr>`;
         } else {
             typeHistoryList.forEach(h => {
                 let tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td style="padding: 8px; border-bottom: 1px solid var(--border-color); font-weight:bold;">${h.word}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid var(--border-color);">${renderDiff(h.input, h.kana)}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid var(--border-color); color:${h.status === 'Đúng' ? 'var(--success)' : 'var(--error)'}; font-weight:bold;">${h.status}</td>
+                    <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); font-weight:bold;">${h.word}</td>
+                    <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">${renderDiff(h.input, h.kana)}</td>
+                    <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); color: var(--primary);">${renderCorrectDiff(h.input, h.kana)}</td>
+                    <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); color:${h.status === 'Đúng' ? 'var(--success)' : 'var(--error)'}; font-weight:bold;">${h.status}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -1226,7 +1247,7 @@
         for (let i = 0; i < maxLen; i++) {
             let cIn = input[i] || '', cCorr = correct[i] || '';
             if (cIn.toLowerCase() === cCorr.toLowerCase()) { html += `<span>${cIn}</span>`; } 
-            else if (cIn) { html += `<span style="background-color: rgba(0,0,0,0.2); color: var(--text-color); font-weight: bold; text-decoration: line-through;">${cIn}</span>`; }
+            else if (cIn) { html += `<span style="background-color: rgba(255, 214, 102, 0.55); color: var(--text-color); font-weight: bold; text-decoration: line-through; border-radius: 3px; padding: 0 2px;">${cIn}</span>`; }
         }
         return html;
     }
@@ -1237,7 +1258,7 @@
         for (let i = 0; i < maxLen; i++) {
             let cIn = input[i] || '', cCorr = correct[i] || '';
             if (cIn.toLowerCase() === cCorr.toLowerCase()) { html += `<span>${cCorr}</span>`; } 
-            else if (cCorr) { html += `<span style="border-bottom: 2px solid var(--text-color); font-weight: bold;">${cCorr}</span>`; }
+            else if (cCorr) { html += `<span style="border-bottom: 2px solid var(--primary); font-weight: bold;">${cCorr}</span>`; }
         }
         return html;
     }
