@@ -252,6 +252,25 @@
         .quiz-hint-wrapper { text-align: center; font-size: 13px; color: var(--text-muted); }
         .quiz-hint-text { font-weight: 600; color: var(--primary); font-size: 15px; margin-top: 2px; display: block; }
 
+        /* Phản hồi đáp án gõ từ: tăng cỡ chữ gấp 2 lần (26px) và highlight vàng đáp án */
+        #type-feedback {
+            text-align: center;
+            font-weight: bold;
+            font-size: 26px;
+            min-height: 36px;
+            line-height: 1.35;
+            margin: 0;
+        }
+        .type-answer-highlight {
+            background-color: #FFE08A;
+            color: #1E293B !important;
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-weight: 800;
+            display: inline-block;
+            box-shadow: 0 2px 6px rgba(255, 224, 138, 0.35);
+        }
+
         .game-input { width: 100%; padding: 12px; font-size: 15px; background-color: var(--bg-color); border: 2px solid var(--border-color); border-radius: 10px; outline: none; color: var(--text-color); box-sizing: border-box; text-align: center; font-weight: 600; transition: border-color 0.2s; font-family: "Noto Sans JP", sans-serif;}
         .game-input:focus { border-color: var(--primary); }
         .type-actions { width: 100%; display: flex; flex-direction: column; gap: 6px; }
@@ -265,7 +284,6 @@
         .vocab-table th, .vocab-table td { padding: 10px 8px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
         .vocab-table th { background: var(--primary); color: #FFFFFF; position: sticky; top: 0; z-index: 100; font-weight: 600; }
         
-        /* Chỉnh sửa tại đây: Loại bỏ max-width / width cố định để STT tự động co giãn linh hoạt */
         .vocab-table th:first-child, .vocab-table td:first-child { text-align: center; font-weight: bold; box-sizing: border-box; }
 
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
@@ -423,13 +441,15 @@
                 <span id="type-hint" class="quiz-hint-text blur-box" onclick="revealBlur(event, this)">-</span>
             </div>
             
-            <p id="type-feedback" style="text-align:center; font-weight:bold; font-size:13px; min-height:18px; line-height:1.35; margin: 0;"></p>
+            <p id="type-feedback"></p>
             
-            <input type="text" id="type-input" class="game-input" placeholder="Nhập cách đọc Hiragana/Kana..." onkeydown="checkTyping(event)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+            <form id="type-form" style="width: 100%; margin: 0;" onsubmit="handleTypingSubmit(event)">
+                <input type="text" id="type-input" class="game-input" placeholder="Nhập cách đọc Hiragana/Kana..." enterkeyhint="done" onkeydown="checkTyping(event)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+            </form>
             
             <div class="type-actions">
-                <button id="type-skip-btn" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px;" onclick="skipTyping()">Bỏ qua / Câu khác</button>
-                <button class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px; margin-top: 2px;" onclick="openTypingHistory()">📝 Xem lịch sử gõ</button>
+                <button id="type-skip-btn" type="button" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px;" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); skipTyping();" onclick="skipTyping()">Bỏ qua / Câu khác</button>
+                <button type="button" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px; margin-top: 2px;" onclick="openTypingHistory()">📝 Xem lịch sử gõ</button>
             </div>
         </div>
         <footer>
@@ -631,6 +651,7 @@
     let typeHistoryList = []; 
     let currentUtterance = null; 
     let typingPool = []; 
+    let isTypingProcessing = false;
 
     window.onload = () => { 
         updateThemeToggleIcon();
@@ -1101,13 +1122,32 @@
         });
     }
 
-    function speakJapaneseText(e, text) { 
+    function speakJapaneseText(e, text, onFinishCallback) { 
         if(e) e.stopPropagation(); 
-        if(!text) return;
+        if(!text) {
+            if (typeof onFinishCallback === 'function') onFinishCallback();
+            return;
+        }
         try { window.speechSynthesis.cancel(); } catch(err) { }
-        const cleanText = text.replace(/<[^>]*>/g, ''); 
+        const cleanText = text.replace(/<[^>]*>/g, '').trim(); 
+        if (!cleanText || !('speechSynthesis' in window)) {
+            if (typeof onFinishCallback === 'function') setTimeout(onFinishCallback, 600);
+            return;
+        }
+
+        let finished = false;
+        const done = () => {
+            if (finished) return;
+            finished = true;
+            if (typeof onFinishCallback === 'function') {
+                setTimeout(onFinishCallback, 250);
+            }
+        };
+
         currentUtterance = new SpeechSynthesisUtterance(cleanText); 
-        currentUtterance.lang = 'ja-JP'; currentUtterance.rate = 0.95; 
+        currentUtterance.lang = 'ja-JP'; 
+        currentUtterance.rate = 0.95; 
+
         if (window.speechSynthesis.getVoices) {
             const voices = window.speechSynthesis.getVoices();
             let premiumVoice = voices.find(v => v.lang.startsWith('ja') && v.name.toLowerCase().includes('siri')) ||
@@ -1115,7 +1155,21 @@
                                voices.find(v => v.lang.startsWith('ja'));
             if (premiumVoice) currentUtterance.voice = premiumVoice;
         }
-        setTimeout(() => { window.speechSynthesis.speak(currentUtterance); }, 50);
+
+        currentUtterance.onend = done;
+        currentUtterance.onerror = done;
+
+        // Dự phòng trường hợp trình duyệt di động không bắn sự kiện onend
+        const fallbackMs = Math.max(1400, cleanText.length * 260 + 800);
+        setTimeout(done, fallbackMs);
+
+        setTimeout(() => { 
+            try {
+                window.speechSynthesis.speak(currentUtterance); 
+            } catch(err) {
+                done();
+            }
+        }, 30);
     }
     
     function speakCurrentWord(e) { const w = currentList[activeWordIndex]; speakJapaneseText(e, w.kana || w.kanji); }
@@ -1133,6 +1187,7 @@
 
     let typeCurrent = null;
     function resetTypingCounters() { 
+        isTypingProcessing = false;
         typingStats = { correct: 0, wrong: 0, total: 0 }; 
         let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
         if (candidates.length === 0) candidates = [...currentList];
@@ -1148,15 +1203,16 @@
     }
     
     function loadNextType() { 
+        isTypingProcessing = false;
+        const i = document.getElementById('type-input');
         if (typingPool.length === 0) {
             typeCurrent = null;
             document.getElementById('type-q').innerText = "Hoàn thành!"; 
             document.getElementById('type-hint').innerText = "Đã gõ hết toàn bộ từ vựng trong nhóm lọc!";
             document.getElementById('type-hint').classList.add('revealed');
-            const i = document.getElementById('type-input');
             i.value = ''; i.disabled = true;
+            document.getElementById('type-feedback').style.fontSize = '15px';
             document.getElementById('type-feedback').innerText = 'Đang mở popup lịch sử gõ...';
-            // Tự động hiện popup thông báo lịch sử gõ khi hoàn thành
             openTypingHistory();
             return;
         }
@@ -1165,49 +1221,95 @@
         document.getElementById('type-q').innerText = typeCurrent.kanji; 
         document.getElementById('type-hint').innerText = typeCurrent.meaning;
         document.getElementById('type-hint').classList.remove('revealed');
-        const i = document.getElementById('type-input'); i.value = ''; i.disabled = false; 
-        document.getElementById('type-feedback').innerText = ''; i.focus(); 
+        
+        i.disabled = false;
+        i.readOnly = false;
+        i.value = ''; 
+        const fb = document.getElementById('type-feedback');
+        fb.style.fontSize = '26px';
+        fb.innerHTML = ''; 
+
+        if (document.getElementById('tab-typing').style.display === 'flex') {
+            i.focus({ preventScroll: true });
+        }
+    }
+
+    function handleTypingSubmit(e) {
+        if (e) e.preventDefault();
+        processTypingAnswer();
     }
     
     function checkTyping(e) { 
         if (e.key === 'Enter' || e.keyCode === 13) { 
-            if (!typeCurrent) return;
-            const i = document.getElementById('type-input'); 
-            const v = i.value.trim().toLowerCase(); 
-            if (!v) return;
-            
-            e.preventDefault(); 
-            i.disabled = true; 
-            typingStats.total += 1;
-            document.getElementById('type-hint').classList.add('revealed');
-            const correctKana = typeCurrent.kana || typeCurrent.kanji;
-
-            if (v === correctKana.toLowerCase()) { 
-                typingStats.correct += 1; updateTypingStatsUI();
-                document.getElementById('type-feedback').style.color = 'var(--text-color)'; 
-                document.getElementById('type-feedback').innerHTML = `Chính xác! 🎉 <span style="color:var(--primary);">(${correctKana})</span>`; 
-                typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: i.value.trim(), status: 'Đúng', color: 'var(--text-color)' });
-                setTimeout(loadNextType, 800); 
-            } else { 
-                typingStats.wrong += 1; updateTypingStatsUI();
-                document.getElementById('type-feedback').style.color = 'var(--text-color)'; 
-                document.getElementById('type-feedback').innerHTML = `Sai rồi! Cách đọc đúng: <span style="color:var(--primary);">${correctKana}</span>`; 
-                typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: i.value.trim(), status: 'Sai', color: 'var(--text-color)' });
-                setTimeout(loadNextType, 1800); 
-            } 
+            e.preventDefault();
+            processTypingAnswer();
         } 
     }
 
-    function skipTyping() {
-        if (!typeCurrent) return;
-        const correctKana = typeCurrent.kana || typeCurrent.kanji;
-        typingStats.total += 1; typingStats.wrong += 1; updateTypingStatsUI();
-        document.getElementById('type-feedback').style.color = 'var(--text-muted)';
-        document.getElementById('type-feedback').innerHTML = `Cách đọc đúng: <span style="color:var(--primary);">${correctKana}</span>`;
+    function processTypingAnswer() {
+        if (!typeCurrent || isTypingProcessing) return;
+        const i = document.getElementById('type-input'); 
+        const rawVal = i.value.trim();
+        const v = rawVal.toLowerCase(); 
+        if (!v) {
+            i.focus({ preventScroll: true });
+            return;
+        }
+
+        // Giữ nguyên focus và không disable input để bàn phím ảo trên điện thoại luôn hiển thị
+        isTypingProcessing = true;
+        i.focus({ preventScroll: true });
+
+        typingStats.total += 1;
         document.getElementById('type-hint').classList.add('revealed');
-        document.getElementById('type-input').disabled = true;
+        const correctKana = typeCurrent.kana || typeCurrent.kanji;
+        const fb = document.getElementById('type-feedback');
+        fb.style.fontSize = '26px';
+
+        if (v === correctKana.toLowerCase()) { 
+            typingStats.correct += 1; 
+            updateTypingStatsUI();
+            fb.style.color = 'var(--text-color)'; 
+            fb.innerHTML = `Đúng! 🎉 <span class="type-answer-highlight">${correctKana}</span>`; 
+            typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, status: 'Đúng', color: 'var(--text-color)' });
+        } else { 
+            typingStats.wrong += 1; 
+            updateTypingStatsUI();
+            fb.style.color = 'var(--text-color)'; 
+            fb.innerHTML = `Sai! <span class="type-answer-highlight">${correctKana}</span>`; 
+            typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, status: 'Sai', color: 'var(--text-color)' });
+        }
+
+        // Phát âm thanh tự động và chỉ chuyển sang từ tiếp theo sau khi phát xong
+        speakJapaneseText(null, correctKana, () => {
+            loadNextType();
+        });
+    }
+
+    function skipTyping() {
+        if (!typeCurrent || isTypingProcessing) return;
+        isTypingProcessing = true;
+
+        const i = document.getElementById('type-input');
+        i.focus({ preventScroll: true });
+
+        const correctKana = typeCurrent.kana || typeCurrent.kanji;
+        typingStats.total += 1; 
+        typingStats.wrong += 1; 
+        updateTypingStatsUI();
+
+        const fb = document.getElementById('type-feedback');
+        fb.style.fontSize = '26px';
+        fb.style.color = 'var(--text-muted)';
+        fb.innerHTML = `Đáp án: <span class="type-answer-highlight">${correctKana}</span>`;
+        document.getElementById('type-hint').classList.add('revealed');
+        
         typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: '(Bỏ qua)', status: 'Qua', color: 'var(--text-muted)' });
-        setTimeout(loadNextType, 1200);
+
+        // Phát âm thanh tự động và chỉ chuyển sang từ tiếp theo sau khi phát xong
+        speakJapaneseText(null, correctKana, () => {
+            loadNextType();
+        });
     }
 
     function openTypingHistory() {
@@ -1236,7 +1338,6 @@
 
     function clearTypingHistory() {
         typeHistoryList = [];
-        // Tự động reset bộ đếm khi làm mới
         resetTypingCounters();
         openTypingHistory();
     }
