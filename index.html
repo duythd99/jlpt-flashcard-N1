@@ -220,10 +220,13 @@
         body.layout-desktop .diff-btn span:last-child {
             font-size: 13px;
         }
-        body.layout-desktop .quiz-stats-board {
+        body.layout-desktop .quiz-stats-board,
+        body.layout-desktop .typing-progress-wrap {
             max-width: 720px;
             width: 100%;
             align-self: center;
+        }
+        body.layout-desktop .quiz-stats-board {
             padding: 8px 12px;
             font-size: 13px;
         }
@@ -353,6 +356,37 @@
         .progress-bar-fill { height: 100%; width: 0%; background-color: var(--primary); transition: width 0.3s ease; }
         .progress-info { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--text-muted); }
 
+        /* Thanh tiến độ nhỏ của danh sách đang gõ từ */
+        .typing-progress-wrap {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 1px 0 3px 0;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+        .typing-progress-bar-bg {
+            flex: 1;
+            height: 4px;
+            background-color: var(--border-color);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .typing-progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary);
+            border-radius: 99px;
+            transition: width 0.3s ease;
+        }
+        .typing-progress-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
         .difficulty-panel { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: 100%; margin: 2px 0; flex-shrink: 0; }
         .diff-btn { background-color: var(--card-bg) !important; border-radius: 8px; padding: 6px 2px; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; transition: transform 0.1s; position: relative; box-sizing: border-box; color: var(--text-color) !important; border: 1.5px solid var(--border-color) !important; }
         .diff-btn:active { transform: scale(0.96); }
@@ -406,6 +440,27 @@
             font-weight: 800;
             text-transform: uppercase;
             margin-left: 4px;
+        }
+
+        /* Hộp ví dụ + dịch sau khi gõ từ */
+        .type-example-box {
+            width: 100%;
+            margin-top: 2px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px dashed var(--border-color);
+            background-color: var(--bg-color);
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .type-example-box .example-jp {
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+        .type-example-box .example-vi-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.35;
         }
 
         .game-input { width: 100%; padding: 12px; font-size: 15px; background-color: var(--bg-color); border: 2px solid var(--border-color); border-radius: 10px; outline: none; color: var(--text-color); box-sizing: border-box; text-align: center; font-weight: 600; transition: border-color 0.2s; font-family: "Noto Sans JP", sans-serif;}
@@ -608,6 +663,13 @@
             </div>
         </div>
 
+        <div class="typing-progress-wrap">
+            <div class="typing-progress-bar-bg">
+                <div id="typing-progress-fill" class="typing-progress-bar-fill"></div>
+            </div>
+            <span id="typing-progress-text" class="typing-progress-label">0 / 0 (0%)</span>
+        </div>
+
         <div class="quiz-card">
             <div class="quiz-question" id="type-q">-</div>
             <div class="quiz-hint-wrapper">
@@ -616,9 +678,18 @@
             </div>
             
             <p id="type-feedback"></p>
+
+            <!-- Hộp câu ví dụ & dịch hiển thị sau khi gõ từ -->
+            <div id="type-example-box" class="type-example-box" style="display: none;">
+                <div class="example-jp">
+                    <span id="type-example-jp"></span>
+                    <button type="button" class="audio-btn" style="width:22px; height:22px; font-size:10px;" onclick="speakExampleJpText(event, 'type-example-jp')">🔊</button>
+                </div>
+                <div id="type-example-vi" class="example-vi-text"></div>
+            </div>
             
             <form id="type-form" style="width: 100%; margin: 0;" onsubmit="handleTypingSubmit(event)">
-                <input type="text" id="type-input" class="game-input" placeholder="Nhập cách đọc Hiragana/Kana..." enterkeyhint="done" onkeydown="checkTyping(event)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                <input type="text" id="type-input" class="game-input" placeholder="読み方..." enterkeyhint="done" onkeydown="checkTyping(event)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
             </form>
             
             <div class="type-actions">
@@ -841,6 +912,36 @@
         applyLayoutMode(localStorage.getItem('app_layout_mode') || 'auto');
     })();
 
+    // Phím tắt Ctrl để bật/tắt phần che mờ (.blur-box) khi ở giao diện laptop
+    function toggleBlurBoxesOnDesktop() {
+        if (!document.body.classList.contains('layout-desktop')) return;
+        const blurBoxes = document.querySelectorAll('.blur-box');
+        if (!blurBoxes.length) return;
+        const anyBlurred = Array.from(blurBoxes).some(el => !el.classList.contains('revealed'));
+        blurBoxes.forEach(el => {
+            el.classList.toggle('revealed', anyBlurred);
+        });
+    }
+
+    let ctrlKeyHeld = false;
+    window.addEventListener('keydown', (e) => {
+        if (!document.body.classList.contains('layout-desktop')) return;
+        if (e.key === 'Control') {
+            if (!ctrlKeyHeld && !e.repeat) {
+                ctrlKeyHeld = true;
+                toggleBlurBoxesOnDesktop();
+            }
+        }
+    });
+    window.addEventListener('keyup', (e) => {
+        if (e.key === 'Control') {
+            ctrlKeyHeld = false;
+        }
+    });
+    window.addEventListener('blur', () => {
+        ctrlKeyHeld = false;
+    });
+
     function unlockAudio() {
         try {
             window.speechSynthesis.cancel();
@@ -869,6 +970,7 @@
     let typeHistoryList = []; 
     let currentUtterance = null; 
     let typingPool = []; 
+    let typingSessionTotal = 0;
     let typedWordKeys = new Set();
     let isTypingProcessing = false;
 
@@ -1141,8 +1243,10 @@
 
             let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
             if (candidates.length === 0) candidates = [...currentList];
-            candidates = candidates.filter(w => !typedWordKeys.has(getTypingWordKey(w)));
-            typingPool = shuffleArray(candidates);
+            const remaining = candidates.filter(w => !typedWordKeys.has(getTypingWordKey(w)));
+            typingPool = shuffleArray(remaining);
+            typingSessionTotal = Math.max(candidates.length, typedWordKeys.size + typingPool.length);
+            updateTypingProgressUI();
 
             filterManagerList();
             updateDifficultyCounters();
@@ -1279,6 +1383,8 @@
             syncFilteredListWithoutReset();
             if (!typeCurrent && typingPool.length === 0 && typedWordKeys.size === 0) {
                 resetTypingCounters();
+            } else {
+                updateTypingProgressUI();
             }
             setTimeout(() => {
                 const inp = document.getElementById('type-input');
@@ -1518,8 +1624,10 @@
         typingStats = { correct: 0, wrong: 0, total: 0 }; 
         let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
         if (candidates.length === 0) candidates = [...currentList];
+        typingSessionTotal = candidates.length;
         typingPool = shuffleArray(candidates);
         updateTypingStatsUI(); 
+        updateTypingProgressUI();
         loadNextType(); 
     }
 
@@ -1528,16 +1636,45 @@
         document.getElementById('type-wrong-count').innerText = typingStats.wrong;
         document.getElementById('type-total-count').innerText = typingStats.total;
     }
+
+    function updateTypingProgressUI() {
+        const fillEl = document.getElementById('typing-progress-fill');
+        const labelEl = document.getElementById('typing-progress-text');
+        if (!fillEl || !labelEl) return;
+
+        const total = Math.max(typingSessionTotal, typedWordKeys.size + typingPool.length + (typeCurrent && !typedWordKeys.has(getTypingWordKey(typeCurrent)) ? 1 : 0));
+        const done = Math.min(typedWordKeys.size, total);
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        fillEl.style.width = `${pct}%`;
+        labelEl.innerText = `${done} / ${total} (${pct}%)`;
+    }
+
+    function renderTypingExample(wordObj) {
+        const exBox = document.getElementById('type-example-box');
+        if (!exBox) return;
+        if (wordObj && (wordObj.exampleJp || wordObj.exampleVi)) {
+            document.getElementById('type-example-jp').innerHTML = highlightInSentence(wordObj.exampleJp || '---', wordObj.kanji);
+            document.getElementById('type-example-vi').innerText = wordObj.exampleVi || '---';
+            exBox.style.display = 'block';
+        } else {
+            exBox.style.display = 'none';
+        }
+    }
     
     function loadNextType() { 
         isTypingProcessing = false;
         const i = document.getElementById('type-input');
         const hintEl = document.getElementById('type-hint');
+        const exBox = document.getElementById('type-example-box');
+        if (exBox) exBox.style.display = 'none';
+
         // Loại bỏ toàn bộ từ đã gõ khỏi pool để đảm bảo không bao giờ lặp lại cho đến khi kết thúc hoặc làm mới
         typingPool = typingPool.filter(w => !typedWordKeys.has(getTypingWordKey(w)));
 
         if (typingPool.length === 0) {
             typeCurrent = null;
+            updateTypingProgressUI();
             document.getElementById('type-q').innerText = "Hoàn thành!"; 
             hintEl.innerText = "Đã gõ hết toàn bộ từ vựng trong nhóm lọc!";
             hintEl.classList.add('revealed');
@@ -1549,6 +1686,7 @@
         }
         const randIdx = Math.floor(Math.random() * typingPool.length);
         typeCurrent = typingPool.splice(randIdx, 1)[0]; 
+        updateTypingProgressUI();
         const hvText = typeCurrent.hanviet || autoTranslateHanViet(typeCurrent.kanji);
 
         document.getElementById('type-q').innerText = typeCurrent.kanji; 
@@ -1599,6 +1737,7 @@
 
         // Đánh dấu từ này đã gõ để không bao giờ lặp lại cho đến khi kết thúc hoặc làm mới
         typedWordKeys.add(getTypingWordKey(typeCurrent));
+        updateTypingProgressUI();
 
         typingStats.total += 1;
         document.getElementById('type-hint').classList.add('revealed');
@@ -1625,6 +1764,9 @@
             typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, status: 'Sai', color: 'var(--text-color)' });
         }
 
+        // Hiển thị câu ví dụ & bản dịch sau khi gõ từ
+        renderTypingExample(typeCurrent);
+
         // Phát âm thanh tự động và chỉ chuyển sang từ tiếp theo sau khi phát xong
         speakJapaneseText(null, correctKana, () => {
             loadNextType();
@@ -1640,6 +1782,7 @@
 
         // Đánh dấu từ này đã gõ/bỏ qua để không lặp lại cho đến khi kết thúc hoặc làm mới
         typedWordKeys.add(getTypingWordKey(typeCurrent));
+        updateTypingProgressUI();
 
         const correctKana = typeCurrent.kana || typeCurrent.kanji;
         const hvText = typeCurrent.hanviet || autoTranslateHanViet(typeCurrent.kanji);
@@ -1655,6 +1798,9 @@
         fb.style.color = 'var(--text-muted)';
         fb.innerHTML = `Đáp án: <span class="type-answer-highlight">${correctKana}</span>${hvBadge}`;
         document.getElementById('type-hint').classList.add('revealed');
+
+        // Hiển thị câu ví dụ & bản dịch sau khi bỏ qua từ
+        renderTypingExample(typeCurrent);
         
         typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: '(Bỏ qua)', status: 'Qua', color: 'var(--text-muted)' });
 
