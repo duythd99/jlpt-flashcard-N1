@@ -699,7 +699,13 @@
     let typeHistoryList = []; 
     let currentUtterance = null; 
     let typingPool = []; 
+    let typedWordKeys = new Set();
     let isTypingProcessing = false;
+
+    function getTypingWordKey(w) {
+        if (!w) return '';
+        return `${w.kanji || ''}||${w.kana || ''}`;
+    }
 
     window.onload = () => { 
         updateThemeToggleIcon();
@@ -964,6 +970,7 @@
 
             let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
             if (candidates.length === 0) candidates = [...currentList];
+            candidates = candidates.filter(w => !typedWordKeys.has(getTypingWordKey(w)));
             typingPool = shuffleArray(candidates);
 
             filterManagerList();
@@ -1047,6 +1054,7 @@
         
         activeWordIndex = 0; 
         updateFlashcard(); 
+        typeHistoryList = [];
         resetTypingCounters();
         updateDifficultyCounters();
         if(document.getElementById('tab-manager').style.display === 'flex') { renderManagerList(); }
@@ -1074,6 +1082,7 @@
         updateFlashcard(); 
         filterManagerList();
         updateDifficultyCounters();
+        typeHistoryList = [];
         resetTypingCounters();
     }
 
@@ -1097,8 +1106,13 @@
         }
         if(tabId === 'tab-typing') { 
             syncFilteredListWithoutReset();
-            resetTypingCounters();
-            setTimeout(() => document.getElementById('type-input').focus(), 150); 
+            if (!typeCurrent && typingPool.length === 0 && typedWordKeys.size === 0) {
+                resetTypingCounters();
+            }
+            setTimeout(() => {
+                const inp = document.getElementById('type-input');
+                if (inp && !inp.disabled) inp.focus();
+            }, 150); 
         }
         if(tabId === 'tab-flashcard') {
             syncFilteredListWithoutReset();
@@ -1329,6 +1343,7 @@
     let typeCurrent = null;
     function resetTypingCounters() { 
         isTypingProcessing = false;
+        typedWordKeys.clear();
         typingStats = { correct: 0, wrong: 0, total: 0 }; 
         let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
         if (candidates.length === 0) candidates = [...currentList];
@@ -1347,6 +1362,9 @@
         isTypingProcessing = false;
         const i = document.getElementById('type-input');
         const hintEl = document.getElementById('type-hint');
+        // Loại bỏ toàn bộ từ đã gõ khỏi pool để đảm bảo không bao giờ lặp lại cho đến khi kết thúc hoặc làm mới
+        typingPool = typingPool.filter(w => !typedWordKeys.has(getTypingWordKey(w)));
+
         if (typingPool.length === 0) {
             typeCurrent = null;
             document.getElementById('type-q').innerText = "Hoàn thành!"; 
@@ -1408,6 +1426,9 @@
         isTypingProcessing = true;
         i.focus({ preventScroll: true });
 
+        // Đánh dấu từ này đã gõ để không bao giờ lặp lại cho đến khi kết thúc hoặc làm mới
+        typedWordKeys.add(getTypingWordKey(typeCurrent));
+
         typingStats.total += 1;
         document.getElementById('type-hint').classList.add('revealed');
         const correctKana = typeCurrent.kana || typeCurrent.kanji;
@@ -1446,6 +1467,9 @@
         const i = document.getElementById('type-input');
         i.focus({ preventScroll: true });
 
+        // Đánh dấu từ này đã gõ/bỏ qua để không lặp lại cho đến khi kết thúc hoặc làm mới
+        typedWordKeys.add(getTypingWordKey(typeCurrent));
+
         const correctKana = typeCurrent.kana || typeCurrent.kanji;
         const hvText = typeCurrent.hanviet || autoTranslateHanViet(typeCurrent.kanji);
         const hvBadge = hvText ? `<span class="type-feedback-hv">(${hvText})</span>` : '';
@@ -1475,7 +1499,15 @@
         if (typeHistoryList.length === 0) {
             tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px; color:var(--text-muted);">Chưa có lịch sử gõ từ.</td></tr>`;
         } else {
-            typeHistoryList.forEach(h => {
+            // Sắp xếp từ sai/bỏ qua lên trước, đúng xuống dưới
+            const statusOrder = { 'Sai': 0, 'Qua': 1, 'Đúng': 2 };
+            const sortedHistory = [...typeHistoryList].sort((a, b) => {
+                const rankA = statusOrder[a.status] !== undefined ? statusOrder[a.status] : 1;
+                const rankB = statusOrder[b.status] !== undefined ? statusOrder[b.status] : 1;
+                return rankA - rankB;
+            });
+
+            sortedHistory.forEach(h => {
                 let tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); font-weight:bold;">${h.word}</td>
