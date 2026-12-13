@@ -97,6 +97,7 @@
             margin-top: calc(env(safe-area-inset-top) + 4px);
             flex-shrink: 0;
             min-height: 28px;
+            z-index: 20;
         }
         h1.title { font-size: 17px; margin: 0 68px; color: var(--text-color); font-weight: bold; text-align: center; white-space: nowrap; }
         
@@ -151,7 +152,159 @@
             flex-shrink: 0;
         }
 
-        /* Chế độ Laptop / Desktop (1920x1080) */
+        /* =========================================================
+           CHẾ ĐỘ IPAD 11 INCH (834x1194 Portrait / 1194x834 Landscape)
+           Khắc phục triệt để lỗi thanh trạng thái iPadOS đè lên header
+           ========================================================= */
+        body.layout-ipad {
+            padding: 0 22px;
+            padding-top: max(env(safe-area-inset-top), 28px);
+        }
+        body.layout-ipad .header-row {
+            max-width: 1120px;
+            margin-top: 4px;
+            margin-bottom: 8px;
+            min-height: 36px;
+        }
+        body.layout-ipad h1.title {
+            font-size: 20px;
+            margin: 0;
+        }
+        body.layout-ipad #layout-toggle {
+            font-size: 12.5px;
+            padding: 6px 10px;
+            border-radius: 9px;
+        }
+        body.layout-ipad #color-custom-toggle {
+            right: 36px;
+            font-size: 19px;
+            padding: 6px;
+        }
+        body.layout-ipad #theme-toggle {
+            right: 0;
+            font-size: 19px;
+            padding: 6px;
+        }
+        body.layout-ipad .container {
+            max-width: 1120px;
+            gap: 8px;
+            margin-bottom: calc(env(safe-area-inset-bottom) + 10px);
+        }
+        body.layout-ipad .filter-sub-row {
+            justify-content: center;
+            gap: 18px;
+        }
+        body.layout-ipad .controls-row {
+            padding: 8px 14px;
+            border-radius: 12px;
+        }
+        body.layout-ipad .select-wrapper label {
+            font-size: 13px;
+        }
+        body.layout-ipad select {
+            font-size: 14px;
+        }
+        body.layout-ipad .file-input-label {
+            font-size: 12.5px;
+            padding: 6px 13px;
+            border-radius: 8px;
+        }
+        body.layout-ipad .bookmark-filter {
+            font-size: 13px;
+            gap: 6px;
+        }
+        body.layout-ipad .bookmark-filter input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+        }
+        body.layout-ipad .mode-buttons {
+            gap: 8px;
+        }
+        body.layout-ipad .mode-btn {
+            padding: 9px 6px;
+            font-size: 14px;
+            border-radius: 11px;
+        }
+        body.layout-ipad .word-main {
+            font-size: 56px;
+        }
+        body.layout-ipad .fb-hanviet {
+            font-size: 26px;
+        }
+        body.layout-ipad .fb-kana {
+            font-size: 19px;
+        }
+        body.layout-ipad .fb-mean {
+            font-size: 22px;
+        }
+        body.layout-ipad .example-jp {
+            font-size: 16px;
+        }
+        body.layout-ipad .example-vi-container {
+            font-size: 14.5px;
+        }
+        body.layout-ipad .nav-btn {
+            padding: 12px 8px;
+            font-size: 15px;
+        }
+        body.layout-ipad .diff-btn {
+            padding: 8px 4px;
+            font-size: 12.5px;
+        }
+        body.layout-ipad .diff-btn span:first-child,
+        body.layout-ipad .diff-btn span:last-child {
+            font-size: 12.5px;
+        }
+        body.layout-ipad .quiz-stats-board,
+        body.layout-ipad .typing-progress-wrap {
+            max-width: 680px;
+            width: 100%;
+            align-self: center;
+        }
+        body.layout-ipad .quiz-stats-board {
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+        body.layout-ipad .quiz-card {
+            max-width: 680px;
+            width: 100%;
+            align-self: center;
+            padding: 22px 28px;
+            gap: 14px;
+        }
+        body.layout-ipad .quiz-question {
+            font-size: 54px;
+        }
+        body.layout-ipad .game-input {
+            font-size: 16.5px;
+            padding: 13px;
+        }
+        body.layout-ipad .search-input {
+            padding: 9px 14px;
+            font-size: 13.5px;
+            border-radius: 10px;
+        }
+        body.layout-ipad .vocab-table-wrapper {
+            padding-bottom: 48px;
+        }
+        body.layout-ipad .vocab-table {
+            font-size: 13.5px;
+        }
+        body.layout-ipad .vocab-table th,
+        body.layout-ipad .vocab-table td {
+            padding: 11px 10px;
+        }
+        body.layout-ipad .vocab-table td:last-child {
+            max-width: none !important;
+            white-space: normal;
+        }
+        body.layout-ipad .modal-content {
+            max-width: 460px;
+        }
+
+        /* =========================================================
+           CHẾ ĐỘ LAPTOP / DESKTOP (1920x1080)
+           ========================================================= */
         body.layout-desktop {
             padding: 10px 28px;
         }
@@ -346,7 +499,6 @@
         .fb-kana { font-size: 16px; color: var(--text-muted); font-weight: 500; margin: 0; display: flex; align-items: center; justify-content: center; }
         .fb-mean { font-size: 18px; font-weight: bold; margin: 2px 0; color: var(--text-color); }
 
-        /* Vùng ví dụ được tùy chỉnh căn giữa, có đường phân cách và không có viền trái màu đặc */
         .example-box { width: 100%; margin-top: 12px; padding: 12px 6px 6px 6px; text-align: center; box-sizing: border-box; border-top: 1px dashed var(--border-color); border-left: none; background-color: transparent;}
         .example-jp { font-size: 14px; font-weight: 500; color: var(--text-color); margin-bottom: 6px; font-family: "Noto Sans JP", sans-serif; line-height: 1.4; word-break: break-all; display: flex; align-items: center; justify-content: center; gap: 4px;}
         .example-vi-container { font-size: 13px; line-height: 1.4; color: var(--text-muted); margin-top: 4px; }
@@ -374,7 +526,6 @@
         .progress-bar-fill { height: 100%; width: 0%; background-color: var(--primary); transition: width 0.3s ease; }
         .progress-info { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--text-muted); }
 
-        /* Thanh tiến độ nhỏ của danh sách đang gõ từ */
         .typing-progress-wrap {
             width: 100%;
             display: flex;
@@ -435,7 +586,6 @@
         .quiz-hint-text { font-weight: 600; color: var(--primary); font-size: 20px; margin-top: 4px; display: inline-block; line-height: 1.35; }
         .quiz-hint-hv { color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
 
-        /* Phản hồi đáp án gõ từ: cỡ chữ 20px và highlight vàng đáp án + âm Hán Việt */
         #type-feedback {
             text-align: center;
             font-weight: bold;
@@ -460,7 +610,6 @@
             margin-left: 4px;
         }
 
-        /* Hộp ví dụ + dịch sau khi gõ từ */
         .type-example-box {
             width: 100%;
             margin-top: 2px;
@@ -489,7 +638,7 @@
         .search-input { width: 100%; padding: 7px 10px; font-size: 12.5px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; outline: none; color: var(--text-color); box-sizing: border-box; transition: border-color 0.2s; font-family: "Noto Sans JP", sans-serif;}
         .search-input:focus { border-color: var(--primary); }
 
-        .vocab-table-wrapper { flex: 1; min-height: 200px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); -webkit-overflow-scrolling: touch; margin-bottom: 2px; }
+        .vocab-table-wrapper { flex: 1; min-height: 200px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); -webkit-overflow-scrolling: touch; margin-bottom: 2px; padding-bottom: 44px; }
         .vocab-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
         .vocab-table th, .vocab-table td { padding: 8px 4px; border-bottom: 1px solid var(--border-color); vertical-align: middle; white-space: nowrap; }
         .vocab-table th { background: var(--primary); color: #FFFFFF; position: sticky; top: 0; z-index: 100; font-weight: 600; }
@@ -555,7 +704,7 @@
 <body>
 
 <div class="header-row">
-    <button id="layout-toggle" class="theme-toggle-btn" onclick="cycleLayoutMode()" title="Chuyển giao diện Điện thoại / Laptop (1920x1080) / Tự động">📱 Auto</button>
+    <button id="layout-toggle" class="theme-toggle-btn" onclick="cycleLayoutMode()" title="Chuyển giao diện Điện thoại / iPad 11&quot; / Laptop / Tự động">📱 Auto</button>
     <h1 class="title">JLPT N1</h1>
     <button id="color-custom-toggle" class="theme-toggle-btn" onclick="openColorCustomPopup()" title="Tùy chỉnh màu">🎨</button>
     <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Sáng/Tối">☀️</button>
@@ -842,7 +991,7 @@
 </div>
 
 <!-- Nút & Modal Chia Sẻ Tiến Độ (Không cần cùng mạng cục bộ) -->
-<button id="share-fab" style="position: fixed; bottom: 16px; right: 16px; z-index: 1999; background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 18px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;" title="Chia sẻ tiến độ giữa máy tính và điện thoại">📤</button>
+<button id="share-fab" style="position: fixed; bottom: calc(env(safe-area-inset-bottom) + 14px); right: 16px; z-index: 1999; background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 18px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;" title="Chia sẻ tiến độ giữa máy tính và điện thoại">📤</button>
 
 <div id="share-modal" class="modal-overlay" onclick="closeShareModal()">
     <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 365px; padding: 20px 16px;">
@@ -882,24 +1031,51 @@
         });
     }
 
-    function detectDeviceIsDesktop() {
+    function detectDeviceLayout() {
         const ua = navigator.userAgent || '';
-        const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-        return !isMobileUA && window.innerWidth >= 900;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const maxDim = Math.max(w, h);
+        const minDim = Math.min(w, h);
+
+        // Nhận diện iPad (bao gồm cả iPadOS Safari gửi userAgent là Macintosh nhưng có cảm ứng đa điểm)
+        const isIPadUA = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+        const isAndroidTablet = /Android/i.test(ua) && !/Mobile/i.test(ua);
+        const isTabletSize = (isIPadUA || isAndroidTablet || navigator.maxTouchPoints > 1) && minDim >= 700 && maxDim <= 1400;
+
+        if (isIPadUA || isAndroidTablet || isTabletSize) {
+            return 'ipad';
+        }
+
+        const isMobileUA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+        if (!isMobileUA && w >= 1280) {
+            return 'desktop';
+        }
+
+        return 'phone';
     }
 
     function applyLayoutMode(mode) {
-        const validMode = ['auto', 'phone', 'desktop'].includes(mode) ? mode : 'auto';
+        const validMode = ['auto', 'phone', 'ipad', 'desktop'].includes(mode) ? mode : 'auto';
         document.documentElement.setAttribute('data-layout', validMode);
         localStorage.setItem('app_layout_mode', validMode);
 
-        const useDesktop = validMode === 'desktop' || (validMode === 'auto' && detectDeviceIsDesktop());
-        document.body.classList.toggle('layout-desktop', useDesktop);
+        const resolvedLayout = validMode === 'auto' ? detectDeviceLayout() : validMode;
+        document.body.classList.toggle('layout-ipad', resolvedLayout === 'ipad');
+        document.body.classList.toggle('layout-desktop', resolvedLayout === 'desktop');
 
         const btn = document.getElementById('layout-toggle');
         if (btn) {
             if (validMode === 'auto') {
-                btn.innerText = useDesktop ? '🖥️ Auto (Laptop)' : '📱 Auto (Mobile)';
+                if (resolvedLayout === 'ipad') {
+                    btn.innerText = '📟 Auto (iPad 11")';
+                } else if (resolvedLayout === 'desktop') {
+                    btn.innerText = '🖥️ Auto (Laptop)';
+                } else {
+                    btn.innerText = '📱 Auto (Mobile)';
+                }
+            } else if (validMode === 'ipad') {
+                btn.innerText = '📟 iPad 11"';
             } else if (validMode === 'desktop') {
                 btn.innerText = '💻 Laptop';
             } else {
@@ -910,7 +1086,7 @@
 
     function cycleLayoutMode() {
         const current = localStorage.getItem('app_layout_mode') || 'auto';
-        const nextOrder = { 'auto': 'desktop', 'desktop': 'phone', 'phone': 'auto' };
+        const nextOrder = { 'auto': 'ipad', 'ipad': 'desktop', 'desktop': 'phone', 'phone': 'auto' };
         applyLayoutMode(nextOrder[current] || 'auto');
     }
 
@@ -933,9 +1109,9 @@
         applyLayoutMode(localStorage.getItem('app_layout_mode') || 'auto');
     })();
 
-    // Phím tắt Ctrl để bật/tắt phần che mờ (.blur-box) khi ở giao diện laptop
+    // Phím tắt Ctrl để bật/tắt phần che mờ (.blur-box) khi ở giao diện laptop / iPad dùng bàn phím ngoài
     function toggleBlurBoxesOnDesktop() {
-        if (!document.body.classList.contains('layout-desktop')) return;
+        if (!document.body.classList.contains('layout-desktop') && !document.body.classList.contains('layout-ipad')) return;
         const blurBoxes = document.querySelectorAll('.blur-box');
         if (!blurBoxes.length) return;
         const anyBlurred = Array.from(blurBoxes).some(el => !el.classList.contains('revealed'));
@@ -946,7 +1122,7 @@
 
     let ctrlKeyHeld = false;
     window.addEventListener('keydown', (e) => {
-        if (!document.body.classList.contains('layout-desktop')) return;
+        if (!document.body.classList.contains('layout-desktop') && !document.body.classList.contains('layout-ipad')) return;
         if (e.key === 'Control') {
             if (!ctrlKeyHeld && !e.repeat) {
                 ctrlKeyHeld = true;
@@ -1248,7 +1424,6 @@
             return matchStarred && matchLevel;
         });
 
-        // Nếu đang ở mục "Học lại" và không còn từ nào nữa thì tự động tắt bộ lọc nhóm từ (trở về mục Tất cả)
         if (selectedLevel === 'again' && filtered.length === 0) {
             levelSelect.value = 'all';
             selectedLevel = 'all';
@@ -1288,7 +1463,6 @@
         wordObj.ease = Math.max(1.3, (wordObj.ease || 2.5) - 0.2);
         wordObj.nextReview = now + 60 * 1000;
 
-        // Đồng bộ trạng thái trên bản ghi gốc trong db nếu khác tham chiếu
         const sheetWords = db[currentSheetName] || [];
         const dbWord = sheetWords.find(w => w.kanji === wordObj.kanji && (w.kana || '') === (wordObj.kana || '')) || sheetWords.find(w => w.kanji === wordObj.kanji);
         if (dbWord && dbWord !== wordObj) {
@@ -1690,7 +1864,6 @@
         const exBox = document.getElementById('type-example-box');
         if (exBox) exBox.style.display = 'none';
 
-        // Loại bỏ toàn bộ từ đã gõ khỏi pool để đảm bảo không bao giờ lặp lại cho đến khi kết thúc hoặc làm mới
         typingPool = typingPool.filter(w => !typedWordKeys.has(getTypingWordKey(w)));
 
         if (typingPool.length === 0) {
@@ -1752,11 +1925,9 @@
             return;
         }
 
-        // Giữ nguyên focus và không disable input để bàn phím ảo trên điện thoại luôn hiển thị
         isTypingProcessing = true;
         i.focus({ preventScroll: true });
 
-        // Đánh dấu từ này đã gõ để không bao giờ lặp lại cho đến khi kết thúc hoặc làm mới
         typedWordKeys.add(getTypingWordKey(typeCurrent));
         updateTypingProgressUI();
 
@@ -1785,10 +1956,8 @@
             typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, status: 'Sai', color: 'var(--text-color)' });
         }
 
-        // Hiển thị câu ví dụ & bản dịch sau khi gõ từ
         renderTypingExample(typeCurrent);
 
-        // Phát âm thanh tự động và chỉ chuyển sang từ tiếp theo sau khi phát xong
         speakJapaneseText(null, correctKana, () => {
             loadNextType();
         });
@@ -1801,7 +1970,6 @@
         const i = document.getElementById('type-input');
         i.focus({ preventScroll: true });
 
-        // Đánh dấu từ này đã gõ/bỏ qua để không lặp lại cho đến khi kết thúc hoặc làm mới
         typedWordKeys.add(getTypingWordKey(typeCurrent));
         updateTypingProgressUI();
 
@@ -1820,12 +1988,10 @@
         fb.innerHTML = `Đáp án: <span class="type-answer-highlight">${correctKana}</span>${hvBadge}`;
         document.getElementById('type-hint').classList.add('revealed');
 
-        // Hiển thị câu ví dụ & bản dịch sau khi bỏ qua từ
         renderTypingExample(typeCurrent);
         
         typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: '(Bỏ qua)', status: 'Bỏ Qua', color: '#FACC15' });
 
-        // Phát âm thanh tự động và chỉ chuyển sang từ tiếp theo sau khi phát xong
         speakJapaneseText(null, correctKana, () => {
             loadNextType();
         });
@@ -1837,7 +2003,6 @@
         if (typeHistoryList.length === 0) {
             tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px; color:var(--text-muted);">Chưa có lịch sử gõ từ.</td></tr>`;
         } else {
-            // Sắp xếp từ sai/bỏ qua lên trước, đúng xuống dưới
             const statusOrder = { 'Sai': 0, 'Bỏ Qua': 1, 'Qua': 1, 'Đúng': 2 };
             const sortedHistory = [...typeHistoryList].sort((a, b) => {
                 const rankA = statusOrder[a.status] !== undefined ? statusOrder[a.status] : 1;
@@ -1995,7 +2160,6 @@
     function closeKanjiPopup() { document.getElementById('kanji-popup').style.display = 'none'; }
 </script>
 <script>
-    // Chức năng Chia sẻ tiến độ giữa máy tính và điện thoại (không cần cùng mạng cục bộ)
     document.getElementById('share-fab').addEventListener('click', openShareModal);
 
     function buildProgressExportPayload() {
