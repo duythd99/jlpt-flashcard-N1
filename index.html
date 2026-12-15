@@ -11,6 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="N1 Tettei">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" id="meta-theme-color" content="#0E1A2B">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -671,6 +672,49 @@
         .game-input { width: 100%; padding: 12px; font-size: 15px; background-color: var(--bg-color); border: 2px solid var(--border-color); border-radius: 10px; outline: none; color: var(--text-color); box-sizing: border-box; text-align: center; font-weight: 600; transition: border-color 0.2s; font-family: "Noto Sans JP", sans-serif;}
         .game-input:focus { border-color: var(--primary); }
         .type-actions { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+        .type-summary-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin: 2px 0 4px 0;
+        }
+        .type-summary-time {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .type-summary-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+        .type-summary-pill {
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            background-color: var(--bg-color);
+            border: 1.5px solid var(--border-color);
+            color: var(--text-color);
+        }
+        .type-summary-pill.correct { border-color: var(--success); background-color: var(--bg-lvl-good); }
+        .type-summary-pill.wrong { border-color: var(--error); background-color: var(--bg-lvl-again); }
+        .type-summary-pill.acc { border-color: var(--primary); background-color: var(--bg-lvl-easy); }
+        .type-shortcut-note {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.4;
+            margin-top: 2px;
+            user-select: none;
+        }
+        .type-shortcut-note strong {
+            color: var(--text-color);
+            font-weight: 700;
+        }
 
         .search-box-wrapper { width: 100%; margin-bottom: 3px; box-sizing: border-box; flex-shrink: 0; }
         .search-input { width: 100%; padding: 7px 10px; font-size: 12.5px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; outline: none; color: var(--text-color); box-sizing: border-box; transition: border-color 0.2s; font-family: "Noto Sans JP", sans-serif;}
@@ -922,9 +966,14 @@
                 <div class="quiz-question" id="type-q">-</div>
                 <button type="button" id="type-star-btn" class="quiz-star-btn" onclick="toggleCurrentTypingStar(event)" title="Thêm vào từ cần chú ý (Phím tắt: Shift)">☆</button>
             </div>
-            <div class="quiz-hint-wrapper">
+            <div class="quiz-hint-wrapper" id="type-hint-wrapper">
                 Gợi ý ý nghĩa:<br>
                 <span id="type-hint" class="quiz-hint-text blur-box" onclick="revealBlur(event, this)">-</span>
+            </div>
+
+            <div id="type-summary-box" class="type-summary-box" style="display: none;">
+                <div id="type-summary-time" class="type-summary-time"></div>
+                <div id="type-summary-stats" class="type-summary-stats"></div>
             </div>
             
             <p id="type-feedback"></p>
@@ -944,7 +993,11 @@
             
             <div class="type-actions">
                 <button id="type-skip-btn" type="button" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px;" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); skipTyping();" onclick="skipTyping()" title="Phím tắt: Alt">Bỏ qua / Câu khác (Alt)</button>
+                <button id="type-restart-btn" type="button" class="mode-btn active" style="width: 100%; padding: 10px; border-radius: 10px; display: none;" onclick="restartTypingSession()">🔄 Luyện lại danh sách này</button>
                 <button type="button" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px; margin-top: 2px;" onclick="openTypingHistory()">📝 Xem lịch sử gõ</button>
+            </div>
+            <div id="type-shortcut-note" class="type-shortcut-note">
+                Phím tắt: <strong>Shift</strong> sao · <strong>Alt</strong> bỏ qua · <strong>Ctrl</strong> che/hiện gợi ý
             </div>
         </div>
         <footer>
@@ -1456,6 +1509,7 @@
 
     window.onload = () => { 
         updateThemeToggleIcon();
+        syncBrowserThemeColor();
         applyLayoutMode(localStorage.getItem('app_layout_mode') || 'auto');
         initSheetSelect(); 
     };
@@ -1474,6 +1528,15 @@
         document.getElementById('theme-toggle').innerText = currentTheme === 'light' ? '🌙' : '☀️';
     }
 
+    function syncBrowserThemeColor() {
+        const meta = document.getElementById('meta-theme-color');
+        if (!meta) return;
+        const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+        const fallback = theme === 'light' ? '#F0F7FF' : '#0E1A2B';
+        const rawBg = getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim();
+        meta.setAttribute('content', rawBg ? rgb2hex(rawBg) : fallback);
+    }
+
     function applySavedCustomColors(theme) {
         const customColors = JSON.parse(localStorage.getItem(`custom_colors_${theme}`));
         if (customColors) {
@@ -1484,6 +1547,7 @@
             const props = ['--bg-color', '--card-bg', '--primary', '--secondary', '--accent', '--text-color'];
             props.forEach(p => document.documentElement.style.removeProperty(p));
         }
+        syncBrowserThemeColor();
     }
 
     function openColorCustomPopup() {
@@ -1519,6 +1583,7 @@
             document.documentElement.style.setProperty(key, val);
         }
         localStorage.setItem(`custom_colors_${theme}`, JSON.stringify(config));
+        syncBrowserThemeColor();
     }
 
     function resetCustomColors() {
@@ -2183,10 +2248,23 @@
         }
     }
     
+    function restartTypingSession() {
+        typeHistoryList = [];
+        resetTypingCounters();
+    }
+
     function loadNextType() { 
         isTypingProcessing = false;
         const i = document.getElementById('type-input');
         const hintEl = document.getElementById('type-hint');
+        const hintWrap = document.getElementById('type-hint-wrapper');
+        const starBtn = document.getElementById('type-star-btn');
+        const typeForm = document.getElementById('type-form');
+        const skipBtn = document.getElementById('type-skip-btn');
+        const restartBtn = document.getElementById('type-restart-btn');
+        const summaryBox = document.getElementById('type-summary-box');
+        const shortcutNote = document.getElementById('type-shortcut-note');
+        const fb = document.getElementById('type-feedback');
         const exBox = document.getElementById('type-example-box');
         if (exBox) exBox.style.display = 'none';
 
@@ -2201,15 +2279,43 @@
             typingWordElapsedMs = 0;
             updateTypingTimerUI();
 
-            document.getElementById('type-q').innerText = "Hoàn thành!"; 
-            hintEl.innerText = `Hoàn tất trong ${formatTotalDuration(typingTotalElapsedMs)}!`;
-            hintEl.classList.add('revealed');
+            document.getElementById('type-q').innerText = "Hoàn thành!";
+            if (starBtn) starBtn.style.display = 'none';
+            if (hintWrap) hintWrap.style.display = 'none';
+            if (fb) {
+                fb.innerHTML = '';
+                fb.style.display = 'none';
+            }
+            if (typeForm) typeForm.style.display = 'none';
+            if (skipBtn) skipBtn.style.display = 'none';
+            if (shortcutNote) shortcutNote.style.display = 'none';
+            if (restartBtn) restartBtn.style.display = '';
+
+            if (summaryBox) {
+                const accuracy = typingStats.total > 0 ? Math.round((typingStats.correct / typingStats.total) * 100) : 0;
+                document.getElementById('type-summary-time').innerText = `⏱️ Hoàn tất trong ${formatTotalDuration(typingTotalElapsedMs)}`;
+                document.getElementById('type-summary-stats').innerHTML = `
+                    <span class="type-summary-pill correct">Đúng: ${typingStats.correct}</span>
+                    <span class="type-summary-pill wrong">Sai / Qua: ${typingStats.wrong}</span>
+                    <span class="type-summary-pill acc">Chính xác: ${accuracy}%</span>
+                `;
+                summaryBox.style.display = 'flex';
+            }
+
             i.value = ''; i.disabled = true;
-            document.getElementById('type-feedback').style.fontSize = '20px';
-            document.getElementById('type-feedback').innerText = 'Đang mở popup lịch sử gõ...';
             openTypingHistory();
             return;
         }
+
+        if (starBtn) starBtn.style.display = '';
+        if (hintWrap) hintWrap.style.display = '';
+        if (summaryBox) summaryBox.style.display = 'none';
+        if (fb) fb.style.display = '';
+        if (typeForm) typeForm.style.display = '';
+        if (skipBtn) skipBtn.style.display = '';
+        if (restartBtn) restartBtn.style.display = 'none';
+        if (shortcutNote) shortcutNote.style.display = '';
+
         const randIdx = Math.floor(Math.random() * typingPool.length);
         typeCurrent = typingPool.splice(randIdx, 1)[0]; 
         updateTypingStarUI();
@@ -2227,7 +2333,6 @@
         i.disabled = false;
         i.readOnly = false;
         i.value = ''; 
-        const fb = document.getElementById('type-feedback');
         fb.style.fontSize = '20px';
         fb.innerHTML = ''; 
 
