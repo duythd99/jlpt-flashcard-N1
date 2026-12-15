@@ -153,46 +153,46 @@
         }
 
         /* =========================================================
-           CHẾ ĐỘ IPAD 11 INCH (834x1194 Portrait / 1194x834 Landscape)
-           Khắc phục triệt để lỗi thanh trạng thái iPadOS đè lên header
+           CHẾ ĐỘ IPAD 11 INCH (Tối ưu hiển thị & khoảng cách trên iPad)
            ========================================================= */
         body.layout-ipad {
-            padding: 0 22px;
-            padding-top: max(env(safe-area-inset-top), 28px);
+            padding: 0 20px;
+            padding-top: max(env(safe-area-inset-top), 18px);
         }
         body.layout-ipad .header-row {
-            max-width: 1120px;
-            margin-top: 4px;
-            margin-bottom: 8px;
-            min-height: 36px;
+            max-width: 980px;
+            margin-top: 2px;
+            margin-bottom: 6px;
+            min-height: 34px;
         }
         body.layout-ipad h1.title {
-            font-size: 20px;
+            font-size: 19px;
             margin: 0;
         }
         body.layout-ipad #layout-toggle {
-            font-size: 12.5px;
-            padding: 6px 10px;
+            font-size: 12px;
+            padding: 5px 10px;
             border-radius: 9px;
         }
         body.layout-ipad #color-custom-toggle {
             right: 36px;
-            font-size: 19px;
-            padding: 6px;
+            font-size: 18px;
+            padding: 5px;
         }
         body.layout-ipad #theme-toggle {
             right: 0;
-            font-size: 19px;
-            padding: 6px;
+            font-size: 18px;
+            padding: 5px;
         }
         body.layout-ipad .container {
-            max-width: 1120px;
-            gap: 8px;
-            margin-bottom: calc(env(safe-area-inset-bottom) + 10px);
+            max-width: 980px;
+            gap: 7px;
+            margin-bottom: calc(env(safe-area-inset-bottom) + 12px);
         }
         body.layout-ipad .filter-sub-row {
-            justify-content: center;
-            gap: 18px;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 0 4px;
         }
         body.layout-ipad .controls-row {
             padding: 8px 14px;
@@ -202,7 +202,7 @@
             font-size: 13px;
         }
         body.layout-ipad select {
-            font-size: 14px;
+            font-size: 13.5px;
         }
         body.layout-ipad .file-input-label {
             font-size: 12.5px;
@@ -222,77 +222,77 @@
         }
         body.layout-ipad .mode-btn {
             padding: 9px 6px;
-            font-size: 14px;
-            border-radius: 11px;
+            font-size: 13.5px;
+            border-radius: 10px;
         }
         body.layout-ipad .word-main {
-            font-size: 56px;
+            font-size: 54px;
         }
         body.layout-ipad .fb-hanviet {
-            font-size: 26px;
+            font-size: 25px;
         }
         body.layout-ipad .fb-kana {
-            font-size: 19px;
+            font-size: 18px;
         }
         body.layout-ipad .fb-mean {
-            font-size: 22px;
+            font-size: 21px;
         }
         body.layout-ipad .example-jp {
-            font-size: 16px;
+            font-size: 15.5px;
         }
         body.layout-ipad .example-vi-container {
-            font-size: 14.5px;
+            font-size: 14px;
         }
         body.layout-ipad .nav-btn {
-            padding: 12px 8px;
-            font-size: 15px;
+            padding: 11px 8px;
+            font-size: 14.5px;
         }
         body.layout-ipad .diff-btn {
             padding: 8px 4px;
-            font-size: 12.5px;
+            font-size: 12px;
         }
         body.layout-ipad .diff-btn span:first-child,
         body.layout-ipad .diff-btn span:last-child {
-            font-size: 12.5px;
+            font-size: 12px;
         }
         body.layout-ipad .quiz-stats-board,
         body.layout-ipad .typing-progress-wrap {
-            max-width: 680px;
+            max-width: 720px;
             width: 100%;
             align-self: center;
         }
         body.layout-ipad .quiz-stats-board {
-            padding: 8px 12px;
-            font-size: 13px;
+            padding: 7px 10px;
+            font-size: 12.5px;
         }
         body.layout-ipad .quiz-card {
-            max-width: 680px;
+            max-width: 720px;
             width: 100%;
             align-self: center;
-            padding: 22px 28px;
-            gap: 14px;
+            padding: 20px 24px;
+            gap: 12px;
         }
         body.layout-ipad .quiz-question {
-            font-size: 54px;
+            font-size: 52px;
         }
         body.layout-ipad .game-input {
-            font-size: 16.5px;
-            padding: 13px;
+            font-size: 16px;
+            padding: 12px 14px;
         }
         body.layout-ipad .search-input {
-            padding: 9px 14px;
-            font-size: 13.5px;
+            padding: 9px 12px;
+            font-size: 13px;
             border-radius: 10px;
         }
         body.layout-ipad .vocab-table-wrapper {
-            padding-bottom: 48px;
+            padding-bottom: 52px;
         }
         body.layout-ipad .vocab-table {
-            font-size: 13.5px;
+            font-size: 13px;
         }
         body.layout-ipad .vocab-table th,
         body.layout-ipad .vocab-table td {
-            padding: 11px 10px;
+            padding: 10px 8px;
         }
         body.layout-ipad .vocab-table td:last-child {
             max-width: none !important;
@@ -573,15 +573,53 @@
         footer { display: flex; justify-content: center; gap: 12px; font-size: 12px; margin-top: auto; padding: 6px 0; width: 100%; flex-shrink: 0; }
         footer a { color: var(--text-muted); text-decoration: none; font-weight: bold; cursor: pointer; }
 
-        .quiz-stats-board { display: flex; justify-content: space-around; background-color: var(--card-bg); padding: 6px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 12px; font-weight: bold; margin-bottom: 2px; flex-shrink: 0; }
-        .stat-item { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-        .stat-label { color: var(--text-muted); font-size: 10px; text-transform: uppercase; }
-        .stat-val.correct { color: #FFFFFF; padding: 1px 6px; background: var(--success); border-radius: 4px; font-size: 13px; }
-        .stat-val.wrong { color: #FFFFFF; padding: 1px 6px; background: var(--error); border-radius: 4px; font-size: 13px; }
-        .stat-val.total { color: var(--text-color); font-size: 13px; }
+        .quiz-stats-board { display: flex; justify-content: space-around; align-items: center; background-color: var(--card-bg); padding: 6px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 12px; font-weight: bold; margin-bottom: 2px; flex-shrink: 0; gap: 4px; }
+        .stat-item { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+        .stat-label { color: var(--text-muted); font-size: 9.5px; text-transform: uppercase; white-space: nowrap; }
+        .stat-val.correct { color: #FFFFFF; padding: 1px 6px; background: var(--success); border-radius: 4px; font-size: 12.5px; }
+        .stat-val.wrong { color: #FFFFFF; padding: 1px 6px; background: var(--error); border-radius: 4px; font-size: 12.5px; }
+        .stat-val.total { color: var(--text-color); font-size: 12.5px; }
+        .stat-val.timer { color: var(--primary); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+        .stat-val.word-timer { color: var(--accent); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+        .stat-val.word-timer.over-10s { color: var(--error); font-weight: 800; }
+        .stat-reset-btn {
+            background-color: var(--bg-color);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px 7px;
+            cursor: pointer;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            line-height: 1.05;
+            flex-shrink: 0;
+            transition: color 0.2s, border-color 0.2s, transform 0.1s;
+        }
+        .stat-reset-btn:hover { color: var(--primary); border-color: var(--primary); }
+        .stat-reset-btn:active { transform: scale(0.94); }
+        .stat-reset-btn span:first-child { font-size: 12px; font-weight: 800; }
+        .stat-reset-btn span:last-child { font-size: 8.5px; font-weight: 700; text-transform: uppercase; }
 
-        .quiz-card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; flex: 1; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.02); overflow-y: auto; }
+        :root[data-theme="light"] tr.history-row-slow { background-color: rgba(255, 193, 7, 0.22); }
+        :root[data-theme="dark"] tr.history-row-slow { background-color: rgba(255, 193, 106, 0.16); }
+        tr.history-row-slow td:first-child { box-shadow: inset 3px 0 0 var(--warning); }
+        .history-time-slow {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 800;
+        }
+        :root[data-theme="light"] .history-time-slow { background-color: rgba(245, 158, 11, 0.22); color: #B45309; }
+        :root[data-theme="dark"] .history-time-slow { background-color: rgba(255, 193, 106, 0.24); color: #FFC16A; }
+
+        .quiz-card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; flex: 1; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.02); overflow-y: auto; position: relative; }
+        .quiz-question-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
         .quiz-question { font-size: 46px; font-weight: bold; text-align: center; color: var(--text-color); margin: 0; font-family: "Klee One", "UD Digi Kyokasho N-R", serif; }
+        .quiz-star-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; padding: 2px 4px; line-height: 1; color: var(--text-muted); transition: transform 0.15s; }
+        .quiz-star-btn:active { transform: scale(0.9); }
         .quiz-hint-wrapper { text-align: center; font-size: 13px; color: var(--text-muted); }
         .quiz-hint-text { font-weight: 600; color: var(--primary); font-size: 20px; margin-top: 4px; display: inline-block; line-height: 1.35; }
         .quiz-hint-hv { color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -699,9 +737,36 @@
             border-color: var(--primary);
             color: #FFFFFF;
         }
+
+        /* Toast thông báo phím tắt nhanh */
+        #shortcut-toast {
+            position: fixed;
+            top: calc(env(safe-area-inset-top) + 46px);
+            left: 50%;
+            transform: translateX(-50%) translateY(-8px);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1.5px solid var(--primary);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+            z-index: 3000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            white-space: nowrap;
+        }
+        #shortcut-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
     </style>
 </head>
 <body>
+
+<div id="shortcut-toast"></div>
 
 <div class="header-row">
     <button id="layout-toggle" class="theme-toggle-btn" onclick="cycleLayoutMode()" title="Chuyển giao diện Điện thoại / iPad 11&quot; / Laptop / Tự động">📱 Auto</button>
@@ -748,13 +813,13 @@
         <div class="flashcard" id="flashcard-container" onclick="flipCard()">
             <div class="flashcard-inner">
                 <div class="flashcard-front">
-                    <span class="card-icon-top star-icon" onclick="toggleStar(event)">☆</span>
+                    <span class="card-icon-top star-icon" onclick="toggleStar(event)" title="Phím tắt: Shift">☆</span>
                     <span class="card-icon-top eye-icon">👁️ 0</span>
                     <div class="word-main" id="fc-front-text">-</div>
                 </div>
                 
                 <div class="flashcard-back">
-                    <span class="card-icon-top star-icon" onclick="toggleStar(event)">☆</span>
+                    <span class="card-icon-top star-icon" onclick="toggleStar(event)" title="Phím tắt: Shift">☆</span>
                     <span class="card-icon-top eye-icon">👁️ 0</span>
                     
                     <div class="fb-container-top">
@@ -828,9 +893,21 @@
                 <span id="type-wrong-count" class="stat-val wrong">0</span>
             </div>
             <div class="stat-item">
-                <span class="stat-label">Tổng đã gõ</span>
+                <span class="stat-label">Đã gõ</span>
                 <span id="type-total-count" class="stat-val total">0</span>
             </div>
+            <div class="stat-item">
+                <span class="stat-label">Từ này</span>
+                <span id="type-word-timer" class="stat-val word-timer">0.0s</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Tổng giờ</span>
+                <span id="type-total-timer" class="stat-val timer">00:00</span>
+            </div>
+            <button type="button" id="type-reset-timer-btn" class="stat-reset-btn" onmousedown="event.preventDefault()" onclick="resetTypingTimersOnly()" title="Reset bộ đếm thời gian">
+                <span>↺</span>
+                <span>Reset</span>
+            </button>
         </div>
 
         <div class="typing-progress-wrap">
@@ -841,7 +918,10 @@
         </div>
 
         <div class="quiz-card">
-            <div class="quiz-question" id="type-q">-</div>
+            <div class="quiz-question-row">
+                <div class="quiz-question" id="type-q">-</div>
+                <button type="button" id="type-star-btn" class="quiz-star-btn" onclick="toggleCurrentTypingStar(event)" title="Thêm vào từ cần chú ý (Phím tắt: Shift)">☆</button>
+            </div>
             <div class="quiz-hint-wrapper">
                 Gợi ý ý nghĩa:<br>
                 <span id="type-hint" class="quiz-hint-text blur-box" onclick="revealBlur(event, this)">-</span>
@@ -859,11 +939,11 @@
             </div>
             
             <form id="type-form" style="width: 100%; margin: 0;" onsubmit="handleTypingSubmit(event)">
-                <input type="text" id="type-input" class="game-input" placeholder="読み方..." enterkeyhint="done" onkeydown="checkTyping(event)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                <input type="text" id="type-input" class="game-input" placeholder="読み方..." enterkeyhint="done" onkeydown="checkTyping(event)" oninput="handleTypingInputEvent(event)" oncompositionstart="triggerTypingTimerStart()" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
             </form>
             
             <div class="type-actions">
-                <button id="type-skip-btn" type="button" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px;" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); skipTyping();" onclick="skipTyping()">Bỏ qua / Câu khác</button>
+                <button id="type-skip-btn" type="button" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px;" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); skipTyping();" onclick="skipTyping()" title="Phím tắt: Alt">Bỏ qua / Câu khác (Alt)</button>
                 <button type="button" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px; margin-top: 2px;" onclick="openTypingHistory()">📝 Xem lịch sử gõ</button>
             </div>
         </div>
@@ -929,9 +1009,10 @@
 
 <!-- Modal Lịch sử Gõ từ -->
 <div id="typing-history-modal" class="modal-overlay" onclick="closeTypingHistory()">
-    <div class="modal-content" onclick="event.stopPropagation()" style="max-height: 75vh; display: flex; flex-direction: column; width: 92%; max-width: 415px; padding: 16px;">
+    <div class="modal-content" onclick="event.stopPropagation()" style="max-height: 78vh; display: flex; flex-direction: column; width: 94%; max-width: 460px; padding: 16px;">
         <span class="modal-close" onclick="closeTypingHistory()">&times;</span>
-        <h3 style="margin-top: 0; margin-bottom: 10px; color: var(--text-color); font-size: 16px;"> Lịch sử gõ từ</h3>
+        <h3 style="margin-top: 0; margin-bottom: 4px; color: var(--text-color); font-size: 16px;">📝 Lịch sử gõ từ</h3>
+        <div id="history-total-time-summary" style="font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 10px;">⏱️ Tổng thời gian: 00:00</div>
         <div style="flex: 1; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-color);">
             <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
                 <thead style="position: sticky; top: 0; background: var(--blur-bg); z-index: 10;">
@@ -939,6 +1020,7 @@
                         <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Từ vựng</th>
                         <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Đã nhập</th>
                         <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Cách đọc đúng</th>
+                        <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); text-align: center;">Thời gian</th>
                         <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Kết quả</th>
                     </tr>
                 </thead>
@@ -991,7 +1073,7 @@
 </div>
 
 <!-- Nút & Modal Chia Sẻ Tiến Độ (Không cần cùng mạng cục bộ) -->
-<button id="share-fab" style="position: fixed; bottom: calc(env(safe-area-inset-bottom) + 14px); right: 16px; z-index: 1999; background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 18px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;" title="Chia sẻ tiến độ giữa máy tính và điện thoại">📤</button>
+<button id="share-fab" style="position: fixed; bottom: calc(env(safe-area-inset-bottom) + 12px); right: 16px; z-index: 1999; background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 18px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;" title="Chia sẻ tiến độ giữa máy tính và điện thoại">📤</button>
 
 <div id="share-modal" class="modal-overlay" onclick="closeShareModal()">
     <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 365px; padding: 20px 16px;">
@@ -1038,7 +1120,6 @@
         const maxDim = Math.max(w, h);
         const minDim = Math.min(w, h);
 
-        // Nhận diện iPad (bao gồm cả iPadOS Safari gửi userAgent là Macintosh nhưng có cảm ứng đa điểm)
         const isIPadUA = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
         const isAndroidTablet = /Android/i.test(ua) && !/Mobile/i.test(ua);
         const isTabletSize = (isIPadUA || isAndroidTablet || navigator.maxTouchPoints > 1) && minDim >= 700 && maxDim <= 1400;
@@ -1109,9 +1190,20 @@
         applyLayoutMode(localStorage.getItem('app_layout_mode') || 'auto');
     })();
 
-    // Phím tắt Ctrl để bật/tắt phần che mờ (.blur-box) khi ở giao diện laptop / iPad dùng bàn phím ngoài
+    let toastTimeout = null;
+    function showShortcutToast(msg) {
+        const el = document.getElementById('shortcut-toast');
+        if (!el) return;
+        el.innerText = msg;
+        el.classList.add('show');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            el.classList.remove('show');
+        }, 1400);
+    }
+
+    // Phím tắt Ctrl để bật/tắt phần che mờ (.blur-box)
     function toggleBlurBoxesOnDesktop() {
-        if (!document.body.classList.contains('layout-desktop') && !document.body.classList.contains('layout-ipad')) return;
         const blurBoxes = document.querySelectorAll('.blur-box');
         if (!blurBoxes.length) return;
         const anyBlurred = Array.from(blurBoxes).some(el => !el.classList.contains('revealed'));
@@ -1121,22 +1213,62 @@
     }
 
     let ctrlKeyHeld = false;
+    let shiftKeyHeld = false;
+    let altKeyHeld = false;
+
     window.addEventListener('keydown', (e) => {
-        if (!document.body.classList.contains('layout-desktop') && !document.body.classList.contains('layout-ipad')) return;
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const activeId = document.activeElement ? document.activeElement.id : '';
+        const isTypingInOtherInput = (activeTag === 'TEXTAREA') || (activeTag === 'INPUT' && activeId !== 'type-input');
+
         if (e.key === 'Control') {
             if (!ctrlKeyHeld && !e.repeat) {
                 ctrlKeyHeld = true;
                 toggleBlurBoxesOnDesktop();
             }
+            return;
+        }
+
+        // Phím tắt Shift: Thêm/bỏ nhanh từ hiện tại vào nhóm từ lưu ý (dấu sao)
+        if (e.key === 'Shift') {
+            if (!shiftKeyHeld && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !isTypingInOtherInput) {
+                shiftKeyHeld = true;
+                const fcVisible = document.getElementById('tab-flashcard').style.display === 'flex';
+                const typingVisible = document.getElementById('tab-typing').style.display === 'flex';
+                if (fcVisible && currentList[activeWordIndex]) {
+                    toggleStar();
+                    const w = currentList[activeWordIndex];
+                    showShortcutToast(w.starred ? `⭐ Đã lưu ý: ${w.kanji}` : `☆ Đã bỏ lưu ý: ${w.kanji}`);
+                } else if (typingVisible && typeCurrent) {
+                    toggleCurrentTypingStar();
+                }
+            }
+            return;
+        }
+
+        // Phím tắt Alt (Option): Bỏ qua từ hiện tại trong chế độ Gõ Từ
+        if (e.key === 'Alt') {
+            if (!altKeyHeld && !e.repeat && !e.ctrlKey && !e.shiftKey && !e.metaKey) {
+                altKeyHeld = true;
+                const typingVisible = document.getElementById('tab-typing').style.display === 'flex';
+                if (typingVisible && typeCurrent && !isTypingProcessing) {
+                    e.preventDefault();
+                    skipTyping();
+                }
+            }
+            return;
         }
     });
+
     window.addEventListener('keyup', (e) => {
-        if (e.key === 'Control') {
-            ctrlKeyHeld = false;
-        }
+        if (e.key === 'Control') ctrlKeyHeld = false;
+        if (e.key === 'Shift') shiftKeyHeld = false;
+        if (e.key === 'Alt') altKeyHeld = false;
     });
     window.addEventListener('blur', () => {
         ctrlKeyHeld = false;
+        shiftKeyHeld = false;
+        altKeyHeld = false;
     });
 
     function unlockAudio() {
@@ -1170,6 +1302,152 @@
     let typingSessionTotal = 0;
     let typedWordKeys = new Set();
     let isTypingProcessing = false;
+
+    // =========================================================
+    // BỘ ĐẾM GIỜ TỔNG VÀ BỘ ĐẾM RIÊNG CHO TỪNG TỪ
+    // =========================================================
+    let typingTotalElapsedMs = 0;
+    let typingWordElapsedMs = 0;
+    let typingLastTickTime = null;
+    let typingTimerInterval = null;
+    let isTypingTimerRunning = false;
+    let isTypingSessionCompleted = false;
+    let isTypingWaitingFirstInput = true;
+
+    function formatTotalDuration(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+    }
+
+    function formatWordDuration(ms) {
+        const sec = Math.max(0, ms / 1000);
+        if (sec < 60) {
+            return `${sec.toFixed(1)}s`;
+        }
+        const mins = Math.floor(sec / 60);
+        const remSec = (sec % 60).toFixed(1).padStart(4, '0');
+        return `${mins}m${remSec}s`;
+    }
+
+    function updateTypingTimerUI() {
+        const totalEl = document.getElementById('type-total-timer');
+        const wordEl = document.getElementById('type-word-timer');
+        if (totalEl) totalEl.innerText = formatTotalDuration(typingTotalElapsedMs);
+        if (wordEl) {
+            wordEl.innerText = formatWordDuration(typingWordElapsedMs);
+            wordEl.classList.toggle('over-10s', typingWordElapsedMs > 10000);
+        }
+    }
+
+    function startTypingTimers(resetWordOnly = false) {
+        if (resetWordOnly) {
+            typingWordElapsedMs = 0;
+        }
+        if (isTypingSessionCompleted) return;
+        typingLastTickTime = performance.now();
+        isTypingTimerRunning = true;
+        updateTypingTimerUI();
+
+        if (!typingTimerInterval) {
+            typingTimerInterval = setInterval(() => {
+                if (!isTypingTimerRunning) return;
+                const now = performance.now();
+                const delta = now - (typingLastTickTime || now);
+                typingLastTickTime = now;
+                typingTotalElapsedMs += delta;
+                if (!isTypingProcessing && typeCurrent) {
+                    typingWordElapsedMs += delta;
+                }
+                updateTypingTimerUI();
+            }, 100);
+        }
+    }
+
+    function pauseTypingTimers() {
+        if (isTypingTimerRunning && typingLastTickTime) {
+            const now = performance.now();
+            const delta = now - typingLastTickTime;
+            typingTotalElapsedMs += delta;
+            if (!isTypingProcessing && typeCurrent) {
+                typingWordElapsedMs += delta;
+            }
+        }
+        isTypingTimerRunning = false;
+        typingLastTickTime = null;
+        updateTypingTimerUI();
+    }
+
+    function stopAndResetTypingTimers() {
+        isTypingTimerRunning = false;
+        isTypingSessionCompleted = false;
+        isTypingWaitingFirstInput = true;
+        typingLastTickTime = null;
+        typingTotalElapsedMs = 0;
+        typingWordElapsedMs = 0;
+        updateTypingTimerUI();
+    }
+
+    function isPrintableOrTypingKey(e) {
+        if (!e || e.ctrlKey || e.altKey || e.metaKey) return false;
+        const nonTypingKeys = new Set([
+            'Shift', 'Control', 'Alt', 'Meta', 'Escape', 'Tab', 'CapsLock', 'Enter',
+            'Backspace', 'Delete', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+            'Home', 'End', 'PageUp', 'PageDown', 'Insert', 'NumLock', 'ScrollLock',
+            'Pause', 'ContextMenu', 'Dead', 'AltGraph'
+        ]);
+        if (nonTypingKeys.has(e.key)) return false;
+        if (/^F\d{1,2}$/.test(e.key)) return false;
+        return true;
+    }
+
+    function triggerTypingTimerStart() {
+        if (!isTypingWaitingFirstInput) return;
+        if (isTypingSessionCompleted || isTypingProcessing || !typeCurrent) return;
+        const tabTyping = document.getElementById('tab-typing');
+        if (!tabTyping || tabTyping.style.display !== 'flex') return;
+        isTypingWaitingFirstInput = false;
+        startTypingTimers(false);
+    }
+
+    function handleTypingInputEvent(e) {
+        const val = e && e.target ? e.target.value : '';
+        if (val.length > 0) {
+            triggerTypingTimerStart();
+        }
+    }
+
+    function resetTypingTimersOnly() {
+        if (isTypingProcessing) return;
+        if (isTypingSessionCompleted) {
+            typeHistoryList = [];
+            resetTypingCounters();
+            showShortcutToast('⏱️ Đã reset bộ đếm');
+            return;
+        }
+        isTypingTimerRunning = false;
+        isTypingWaitingFirstInput = true;
+        typingLastTickTime = null;
+        typingTotalElapsedMs = 0;
+        typingWordElapsedMs = 0;
+        updateTypingTimerUI();
+        showShortcutToast('⏱️ Đã reset bộ đếm');
+        const inp = document.getElementById('type-input');
+        if (inp && !inp.disabled) {
+            inp.focus({ preventScroll: true });
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            pauseTypingTimers();
+        } else if (document.getElementById('tab-typing').style.display === 'flex' && !isTypingSessionCompleted && typeCurrent && !isTypingWaitingFirstInput) {
+            startTypingTimers(false);
+        }
+    });
 
     function getTypingWordKey(w) {
         if (!w) return '';
@@ -1565,6 +1843,10 @@
     }
 
     function switchTab(tabId, btn) {
+        if (tabId !== 'tab-typing') {
+            pauseTypingTimers();
+        }
+
         document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
         document.querySelectorAll('.mode-btn').forEach(el => el.classList.remove('active'));
         
@@ -1580,6 +1862,12 @@
                 resetTypingCounters();
             } else {
                 updateTypingProgressUI();
+                updateTypingStarUI();
+                if (!isTypingSessionCompleted && typeCurrent && !isTypingWaitingFirstInput) {
+                    startTypingTimers(false);
+                } else {
+                    updateTypingTimerUI();
+                }
             }
             setTimeout(() => {
                 const inp = document.getElementById('type-input');
@@ -1732,14 +2020,51 @@
     function shuffleCards() { if(currentList.length === 0) return; currentList.sort(() => Math.random() - 0.5); activeWordIndex = 0; updateFlashcard(); }
     
     function toggleStar(e) { 
-        e.stopPropagation(); 
+        if (e) e.stopPropagation(); 
         if(!currentList[activeWordIndex]) return; 
-        currentList[activeWordIndex].starred = !currentList[activeWordIndex].starred; 
+        const w = currentList[activeWordIndex];
+        w.starred = !w.starred; 
+
+        const sheetWords = db[currentSheetName] || [];
+        const dbWord = sheetWords.find(item => item.kanji === w.kanji && (item.kana || '') === (w.kana || ''));
+        if (dbWord && dbWord !== w) dbWord.starred = w.starred;
+
         saveToLocalStorage(); 
         updateStarUI(); 
+        updateTypingStarUI();
         if (document.getElementById('only-bookmarked').checked) {
             filterData();
         }
+    }
+
+    function toggleCurrentTypingStar(e) {
+        if (e) e.stopPropagation();
+        if (!typeCurrent) return;
+        typeCurrent.starred = !typeCurrent.starred;
+
+        const sheetWords = db[currentSheetName] || [];
+        const dbWord = sheetWords.find(item => item.kanji === typeCurrent.kanji && (item.kana || '') === (typeCurrent.kana || '')) || sheetWords.find(item => item.kanji === typeCurrent.kanji);
+        if (dbWord && dbWord !== typeCurrent) {
+            dbWord.starred = typeCurrent.starred;
+        }
+
+        saveToLocalStorage();
+        updateTypingStarUI();
+        updateStarUI();
+        filterManagerList();
+        showShortcutToast(typeCurrent.starred ? `⭐ Đã lưu ý: ${typeCurrent.kanji}` : `☆ Đã bỏ lưu ý: ${typeCurrent.kanji}`);
+    }
+
+    function updateTypingStarUI() {
+        const btn = document.getElementById('type-star-btn');
+        if (!btn) return;
+        if (!typeCurrent) {
+            btn.innerText = '☆';
+            btn.style.color = '';
+            return;
+        }
+        btn.innerText = typeCurrent.starred ? '⭐' : '☆';
+        btn.style.color = typeCurrent.starred ? '#ffc107' : '';
     }
     
     function updateStarUI() {
@@ -1817,6 +2142,7 @@
         isTypingProcessing = false;
         typedWordKeys.clear();
         typingStats = { correct: 0, wrong: 0, total: 0 }; 
+        stopAndResetTypingTimers();
         let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
         if (candidates.length === 0) candidates = [...currentList];
         typingSessionTotal = candidates.length;
@@ -1868,9 +2194,15 @@
 
         if (typingPool.length === 0) {
             typeCurrent = null;
+            updateTypingStarUI();
             updateTypingProgressUI();
+            pauseTypingTimers();
+            isTypingSessionCompleted = true;
+            typingWordElapsedMs = 0;
+            updateTypingTimerUI();
+
             document.getElementById('type-q').innerText = "Hoàn thành!"; 
-            hintEl.innerText = "Đã gõ hết toàn bộ từ vựng trong nhóm lọc!";
+            hintEl.innerText = `Hoàn tất trong ${formatTotalDuration(typingTotalElapsedMs)}!`;
             hintEl.classList.add('revealed');
             i.value = ''; i.disabled = true;
             document.getElementById('type-feedback').style.fontSize = '20px';
@@ -1880,6 +2212,7 @@
         }
         const randIdx = Math.floor(Math.random() * typingPool.length);
         typeCurrent = typingPool.splice(randIdx, 1)[0]; 
+        updateTypingStarUI();
         updateTypingProgressUI();
         const hvText = typeCurrent.hanviet || autoTranslateHanViet(typeCurrent.kanji);
 
@@ -1898,8 +2231,19 @@
         fb.style.fontSize = '20px';
         fb.innerHTML = ''; 
 
-        if (document.getElementById('tab-typing').style.display === 'flex') {
+        typingWordElapsedMs = 0;
+        if (isTypingWaitingFirstInput) {
+            isTypingTimerRunning = false;
+            typingLastTickTime = null;
+            updateTypingTimerUI();
+            if (document.getElementById('tab-typing').style.display === 'flex') {
+                i.focus({ preventScroll: true });
+            }
+        } else if (document.getElementById('tab-typing').style.display === 'flex') {
+            startTypingTimers(true);
             i.focus({ preventScroll: true });
+        } else {
+            updateTypingTimerUI();
         }
     }
 
@@ -1912,7 +2256,9 @@
         if (e.key === 'Enter' || e.keyCode === 13) { 
             e.preventDefault();
             processTypingAnswer();
-        } 
+        } else if (isTypingWaitingFirstInput && isPrintableOrTypingKey(e)) {
+            triggerTypingTimerStart();
+        }
     }
 
     function processTypingAnswer() {
@@ -1924,6 +2270,17 @@
             i.focus({ preventScroll: true });
             return;
         }
+
+        isTypingWaitingFirstInput = false;
+        if (isTypingTimerRunning && typingLastTickTime) {
+            const now = performance.now();
+            const delta = now - typingLastTickTime;
+            typingLastTickTime = now;
+            typingTotalElapsedMs += delta;
+            typingWordElapsedMs += delta;
+        }
+        const wordTimeMs = typingWordElapsedMs;
+        updateTypingTimerUI();
 
         isTypingProcessing = true;
         i.focus({ preventScroll: true });
@@ -1946,14 +2303,14 @@
             removeWordAgainFromTyping(typeCurrent);
             fb.style.color = 'var(--text-color)'; 
             fb.innerHTML = `Đúng! 🎉 <span class="type-answer-highlight">${correctKana}</span>${hvBadge}`; 
-            typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, status: 'Đúng', color: 'var(--text-color)' });
+            typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, timeMs: wordTimeMs, status: 'Đúng', color: 'var(--text-color)' });
         } else { 
             typingStats.wrong += 1; 
             updateTypingStatsUI();
             markWordAgainFromTyping(typeCurrent);
             fb.style.color = 'var(--text-color)'; 
             fb.innerHTML = `Sai! <span class="type-answer-highlight">${correctKana}</span>${hvBadge}`; 
-            typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, status: 'Sai', color: 'var(--text-color)' });
+            typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, timeMs: wordTimeMs, status: 'Sai', color: 'var(--text-color)' });
         }
 
         renderTypingExample(typeCurrent);
@@ -1965,6 +2322,18 @@
 
     function skipTyping() {
         if (!typeCurrent || isTypingProcessing) return;
+
+        isTypingWaitingFirstInput = false;
+        if (isTypingTimerRunning && typingLastTickTime) {
+            const now = performance.now();
+            const delta = now - typingLastTickTime;
+            typingLastTickTime = now;
+            typingTotalElapsedMs += delta;
+            typingWordElapsedMs += delta;
+        }
+        const wordTimeMs = typingWordElapsedMs;
+        updateTypingTimerUI();
+
         isTypingProcessing = true;
 
         const i = document.getElementById('type-input');
@@ -1990,7 +2359,7 @@
 
         renderTypingExample(typeCurrent);
         
-        typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: '(Bỏ qua)', status: 'Bỏ Qua', color: '#FACC15' });
+        typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: '(Bỏ qua)', timeMs: wordTimeMs, status: 'Bỏ Qua', color: '#FACC15' });
 
         speakJapaneseText(null, correctKana, () => {
             loadNextType();
@@ -1999,27 +2368,41 @@
 
     function openTypingHistory() {
         const tbody = document.getElementById('type-history-tbody');
+        const totalSummaryEl = document.getElementById('history-total-time-summary');
+        if (totalSummaryEl) {
+            totalSummaryEl.innerText = `⏱️ Tổng thời gian phiên gõ: ${formatTotalDuration(typingTotalElapsedMs)}`;
+        }
         tbody.innerHTML = '';
         if (typeHistoryList.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px; color:var(--text-muted);">Chưa có lịch sử gõ từ.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--text-muted);">Chưa có lịch sử gõ từ.</td></tr>`;
         } else {
-            const statusOrder = { 'Sai': 0, 'Bỏ Qua': 1, 'Qua': 1, 'Đúng': 2 };
+            const statusOrder = { 'Bỏ Qua': 0, 'Qua': 0, 'Sai': 1, 'Đúng': 2 };
             const sortedHistory = [...typeHistoryList].sort((a, b) => {
-                const rankA = statusOrder[a.status] !== undefined ? statusOrder[a.status] : 1;
-                const rankB = statusOrder[b.status] !== undefined ? statusOrder[b.status] : 1;
-                return rankA - rankB;
+                const rankA = statusOrder[a.status] !== undefined ? statusOrder[a.status] : 0;
+                const rankB = statusOrder[b.status] !== undefined ? statusOrder[b.status] : 0;
+                if (rankA !== rankB) return rankA - rankB;
+                const timeA = typeof a.timeMs === 'number' ? a.timeMs : -1;
+                const timeB = typeof b.timeMs === 'number' ? b.timeMs : -1;
+                return timeB - timeA;
             });
 
             sortedHistory.forEach(h => {
                 const statusColor = h.status === 'Đúng'
                     ? 'var(--success)'
                     : (h.status === 'Bỏ Qua' ? '#FACC15' : 'var(--error)');
+                const isSlow = typeof h.timeMs === 'number' && h.timeMs > 10000;
+                const timeStr = h.timeMs !== undefined ? formatWordDuration(h.timeMs) : '-';
+                const timeHtml = isSlow
+                    ? `<span class="history-time-slow">${timeStr}</span>`
+                    : timeStr;
 
                 let tr = document.createElement('tr');
+                if (isSlow) tr.className = 'history-row-slow';
                 tr.innerHTML = `
                     <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); font-weight:bold;">${h.word}</td>
                     <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">${renderDiff(h.input, h.kana)}</td>
                     <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); color: var(--primary);">${renderCorrectDiff(h.input, h.kana)}</td>
+                    <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); text-align: center; color: var(--text-muted); font-variant-numeric: tabular-nums;">${timeHtml}</td>
                     <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); color:${statusColor}; font-weight:bold;">${h.status}</td>
                 `;
                 tbody.appendChild(tr);
@@ -2128,6 +2511,8 @@
         if (listData[index]) {
             listData[index].starred = !listData[index].starred; 
             saveToLocalStorage();
+            updateStarUI();
+            updateTypingStarUI();
             if (sheetName === currentSheetName) {
                 filterData();
             } else {
