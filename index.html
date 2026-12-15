@@ -83,10 +83,11 @@
             font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             color: var(--text-color);
             margin: 0;
-            padding: 0 10px;
+            padding: 0 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            height: 100%;
             height: 100dvh;
             box-sizing: border-box;
             transition: background-color 0.3s, color 0.3s;
@@ -99,9 +100,9 @@
             justify-content: center;
             align-items: center;
             width: 100%;
-            max-width: 430px;
+            max-width: 460px;
             margin-bottom: 4px;
-            margin-top: calc(env(safe-area-inset-top) + 4px);
+            margin-top: max(env(safe-area-inset-top), 6px);
             flex-shrink: 0;
             min-height: 28px;
             z-index: 20;
@@ -140,13 +141,39 @@
 
         .container { 
             width: 100%; 
-            max-width: 430px; 
+            max-width: 460px; 
             flex: 1;
+            min-height: 0;
             display: flex; 
             flex-direction: column; 
-            gap: 5px; 
+            gap: 6px; 
             margin-bottom: calc(env(safe-area-inset-bottom) + 6px);
             overflow: hidden;
+        }
+
+        /* Tối ưu cân đối riêng cho điện thoại màn hình cao (iPhone 15 Plus, Pro Max...) */
+        @media (max-width: 699px) and (min-height: 780px) {
+            body:not(.layout-ipad):not(.layout-desktop) .container {
+                gap: 7px;
+                margin-bottom: calc(env(safe-area-inset-bottom) + 8px);
+            }
+            body:not(.layout-ipad):not(.layout-desktop) .controls-row {
+                padding: 7px 11px;
+            }
+            body:not(.layout-ipad):not(.layout-desktop) .mode-btn {
+                padding: 8px 4px;
+                font-size: 12.5px;
+            }
+            body:not(.layout-ipad):not(.layout-desktop) .word-main {
+                font-size: 46px;
+            }
+            body:not(.layout-ipad):not(.layout-desktop) .quiz-question {
+                font-size: 48px;
+            }
+            body:not(.layout-ipad):not(.layout-desktop) .quiz-card {
+                padding: 18px 14px;
+                gap: 13px;
+            }
         }
 
         .filter-sub-row {
@@ -658,7 +685,42 @@
             min-height: 30px;
             line-height: 1.4;
             margin: 0;
+            transition: background-color 0.2s, border-color 0.2s;
         }
+        #type-feedback.is-correct-box {
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 1.5px solid var(--success);
+            background-color: var(--bg-lvl-good);
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #type-feedback.is-wrong-box {
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1.5px solid var(--error);
+            background-color: var(--bg-lvl-again);
+            width: 100%;
+            box-sizing: border-box;
+            animation: wrongShake 0.24s ease;
+        }
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .type-status-correct {
+            font-weight: 800;
+            margin-right: 4px;
+        }
+        :root[data-theme="light"] .type-status-correct { color: #15803D; }
+        :root[data-theme="dark"] .type-status-correct { color: #7BD4A3; }
+        .type-status-wrong {
+            font-weight: 800;
+            margin-right: 4px;
+        }
+        :root[data-theme="light"] .type-status-wrong { color: #DC2626; }
+        :root[data-theme="dark"] .type-status-wrong { color: #FF6B6B; }
         .type-answer-highlight {
             background-color: #FFE08A;
             color: #1E293B !important;
@@ -668,6 +730,41 @@
             display: inline-block;
             box-shadow: 0 2px 6px rgba(255, 224, 138, 0.35);
         }
+        :root[data-theme="light"] .type-answer-highlight.is-correct {
+            background-color: #DCFCE7;
+            color: #166534 !important;
+            border: 1.5px solid #4ADE80;
+            box-shadow: none;
+        }
+        :root[data-theme="dark"] .type-answer-highlight.is-correct {
+            background-color: rgba(123, 212, 163, 0.22);
+            color: #A7F3D0 !important;
+            border: 1.5px solid #7BD4A3;
+            box-shadow: none;
+        }
+        :root[data-theme="light"] .type-answer-highlight.is-wrong {
+            background-color: #FEE2E2;
+            color: #991B1B !important;
+            border: 1.5px solid #F87171;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.22);
+        }
+        :root[data-theme="dark"] .type-answer-highlight.is-wrong {
+            background-color: rgba(255, 107, 107, 0.26);
+            color: #FFE4E6 !important;
+            border: 1.5px solid #FF6B6B;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.22);
+        }
+        .type-wrong-diff {
+            margin-top: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+        :root[data-theme="light"] .game-input.input-correct { border-color: #22C55E !important; background-color: rgba(34, 197, 94, 0.08); }
+        :root[data-theme="dark"] .game-input.input-correct { border-color: #7BD4A3 !important; background-color: rgba(123, 212, 163, 0.10); }
+        :root[data-theme="light"] .game-input.input-wrong { border-color: #EF4444 !important; background-color: rgba(239, 68, 68, 0.08); }
+        :root[data-theme="dark"] .game-input.input-wrong { border-color: #FF6B6B !important; background-color: rgba(255, 107, 107, 0.10); }
         .type-feedback-hv {
             color: var(--accent);
             font-weight: 800;
@@ -746,7 +843,27 @@
         .search-input { width: 100%; padding: 7px 10px; font-size: 12.5px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; outline: none; color: var(--text-color); box-sizing: border-box; transition: border-color 0.2s; font-family: "Noto Sans JP", sans-serif;}
         .search-input:focus { border-color: var(--primary); }
 
-        .vocab-table-wrapper { flex: 1; min-height: 200px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); -webkit-overflow-scrolling: touch; margin-bottom: 2px; padding-bottom: 44px; }
+        .manager-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin: 2px 2px 4px 2px;
+            flex-shrink: 0;
+        }
+        .manager-count-badge {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--primary);
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 2px 9px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .vocab-table-wrapper { flex: 1; min-height: 200px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); -webkit-overflow-scrolling: touch; margin-bottom: 2px; padding-bottom: 52px; }
         .vocab-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
         .vocab-table th, .vocab-table td { padding: 8px 4px; border-bottom: 1px solid var(--border-color); vertical-align: middle; white-space: nowrap; }
         .vocab-table th { background: var(--primary); color: #FFFFFF; position: sticky; top: 0; z-index: 100; font-weight: 600; }
@@ -755,6 +872,23 @@
         .vocab-table th:nth-child(2), .vocab-table td:nth-child(2),
         .vocab-table th:nth-child(3), .vocab-table td:nth-child(3) { text-align: center; padding-left: 2px; padding-right: 2px; }
         .vocab-table td:last-child { white-space: normal; word-break: break-word; min-width: 78px; line-height: 1.3; }
+
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table { table-layout: fixed; }
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table th { font-size: 10.5px; padding: 8px 2px; }
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table td { padding: 8px 3px; white-space: normal; word-break: break-word; line-height: 1.3; }
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table th:nth-child(1),
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table td:nth-child(1) { width: 28px; }
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table th:nth-child(2),
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table td:nth-child(2) { width: 22px; }
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table th:nth-child(3),
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table td:nth-child(3) { width: 24px; }
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table th:nth-child(4),
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table td:nth-child(4) { width: 20%; }
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table th:nth-child(5),
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table td:nth-child(5) { width: 17%; }
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table th:nth-child(6),
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table td:nth-child(6) { width: 21%; }
+        body:not(.layout-ipad):not(.layout-desktop) .vocab-table td:last-child { min-width: 0; }
 
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
         .modal-content { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px 16px; text-align: center; position: relative; width: 88%; max-width: 365px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 2011; max-height: 90vh; overflow-y: auto;}
@@ -1018,7 +1152,7 @@
             </form>
             
             <div class="type-actions">
-                <button id="type-skip-btn" type="button" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px;" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); skipTyping();" onclick="skipTyping()" title="Phím tắt: Alt">Bỏ qua / Câu khác (Alt)</button>
+                <button id="type-skip-btn" type="button" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px;" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); skipTyping();" onclick="skipTyping()" title="Phím tắt: Alt">Bỏ qua / Câu khác</button>
                 <button id="type-restart-btn" type="button" class="mode-btn active" style="width: 100%; padding: 10px; border-radius: 10px; display: none;" onclick="restartTypingSession()">🔄 Luyện lại danh sách này</button>
                 <button type="button" class="mode-btn" style="width: 100%; padding: 10px; border-radius: 10px; margin-top: 2px;" onclick="openTypingHistory()">📝 Xem lịch sử gõ</button>
             </div>
@@ -1037,7 +1171,10 @@
             <input type="text" id="vocab-search-input" class="search-input" placeholder="🔍 Tra TOÀN BỘ bài học (Kanji, Hán Việt, Ý nghĩa)..." oninput="filterManagerList()">
         </div>
 
-        <h3 id="manager-title" style="margin:2px 0 4px 0; font-size:12.5px; color:var(--text-color);">Danh sách</h3>
+        <div class="manager-header-row">
+            <h3 id="manager-title" style="margin:0; font-size:12.5px; color:var(--text-color); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Danh sách</h3>
+            <span id="manager-count" class="manager-count-badge">Tổng: 0 từ</span>
+        </div>
         <div class="vocab-table-wrapper">
             <table class="vocab-table">
                 <thead>
@@ -1278,11 +1415,11 @@
 
     window.addEventListener('pageshow', (event) => {
         window.scrollTo(0, 0);
-        document.body.style.height = window.innerHeight + 'px';
+        document.body.style.height = '';
         applyLayoutMode(localStorage.getItem('app_layout_mode') || 'auto');
     });
     window.addEventListener('resize', () => {
-        document.body.style.height = window.innerHeight + 'px';
+        document.body.style.height = '';
         if ((localStorage.getItem('app_layout_mode') || 'auto') === 'auto') {
             applyLayoutMode('auto');
         }
@@ -2428,6 +2565,8 @@
         i.disabled = false;
         i.readOnly = false;
         i.value = ''; 
+        i.classList.remove('input-correct', 'input-wrong');
+        fb.classList.remove('is-correct-box', 'is-wrong-box');
         fb.style.fontSize = '20px';
         fb.innerHTML = ''; 
 
@@ -2495,21 +2634,28 @@
         const hvBadge = hvText ? `<span class="type-feedback-hv">(${hvText})</span>` : '';
 
         const fb = document.getElementById('type-feedback');
+        fb.classList.remove('is-correct-box', 'is-wrong-box');
+        i.classList.remove('input-correct', 'input-wrong');
         fb.style.fontSize = '20px';
 
         if (v === correctKana.toLowerCase()) { 
             typingStats.correct += 1; 
             updateTypingStatsUI();
             removeWordAgainFromTyping(typeCurrent);
+            i.classList.add('input-correct');
+            fb.classList.add('is-correct-box');
             fb.style.color = 'var(--text-color)'; 
-            fb.innerHTML = `Đúng! 🎉 <span class="type-answer-highlight">${correctKana}</span>${hvBadge}`; 
+            fb.innerHTML = `<span class="type-status-correct">✅ Đúng!</span> <span class="type-answer-highlight is-correct">${correctKana}</span>${hvBadge}`; 
             typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, timeMs: wordTimeMs, status: 'Đúng', color: 'var(--text-color)' });
         } else { 
             typingStats.wrong += 1; 
             updateTypingStatsUI();
             markWordAgainFromTyping(typeCurrent);
+            i.classList.add('input-wrong');
+            void fb.offsetWidth;
+            fb.classList.add('is-wrong-box');
             fb.style.color = 'var(--text-color)'; 
-            fb.innerHTML = `Sai! <span class="type-answer-highlight">${correctKana}</span>${hvBadge}`; 
+            fb.innerHTML = `<span class="type-status-wrong">❌ Sai!</span> <span class="type-answer-highlight is-wrong">${correctKana}</span>${hvBadge}<div class="type-wrong-diff">Bạn gõ: ${renderDiff(rawVal, correctKana)}</div>`; 
             typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, timeMs: wordTimeMs, status: 'Sai', color: 'var(--text-color)' });
         }
 
@@ -2552,6 +2698,8 @@
         markWordAgainFromTyping(typeCurrent);
 
         const fb = document.getElementById('type-feedback');
+        fb.classList.remove('is-correct-box', 'is-wrong-box');
+        i.classList.remove('input-correct', 'input-wrong');
         fb.style.fontSize = '20px';
         fb.style.color = 'var(--text-muted)';
         fb.innerHTML = `Đáp án: <span class="type-answer-highlight">${correctKana}</span>${hvBadge}`;
@@ -2659,6 +2807,7 @@
         const tbody = document.getElementById('vocab-list-tbody'); tbody.innerHTML = '';
         const isOnlyBookmarked = document.getElementById('only-bookmarked').checked;
         const selectedLevel = document.getElementById('level-filter').value;
+        let matchedCount = 0;
         
         for (const sheetName in db) {
             if (sheetName === '_amHanViet') continue;
@@ -2680,6 +2829,7 @@
                 
                 if (keyword && !kj.includes(keyword) && !hv.includes(keyword) && !mn.includes(keyword) && !kn.includes(keyword)) return; 
 
+                matchedCount += 1;
                 let tr = document.createElement('tr');
                 
                 tr.onclick = () => {
@@ -2710,6 +2860,11 @@
                     <td>${displayMeaning}</td>`;
                 tbody.appendChild(tr);
             });
+        }
+
+        const countEl = document.getElementById('manager-count');
+        if (countEl) {
+            countEl.innerText = `Tổng: ${matchedCount} từ`;
         }
     }
 
