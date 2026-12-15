@@ -36,6 +36,9 @@
             --option-text: #1E3A8A;
             --highlight-bg: rgba(255, 214, 165, 0.6);
             --highlight-text: #1E3A8A;
+            --slow-highlight: #9333EA;
+            --slow-highlight-bg: rgba(147, 51, 234, 0.10);
+            --slow-highlight-pill-bg: rgba(147, 51, 234, 0.16);
             
             --bg-lvl-again: rgba(255, 179, 179, 0.2);
             --bg-lvl-hard: rgba(255, 224, 138, 0.2);
@@ -60,6 +63,9 @@
             --option-text: #E6F1FF;
             --highlight-bg: rgba(255, 193, 106, 0.3);
             --highlight-text: #FFC16A;
+            --slow-highlight: #C084FC;
+            --slow-highlight-bg: rgba(192, 132, 252, 0.14);
+            --slow-highlight-pill-bg: rgba(192, 132, 252, 0.22);
 
             --bg-lvl-again: rgba(255, 107, 107, 0.16);
             --bg-lvl-hard: rgba(255, 193, 106, 0.16);
@@ -582,7 +588,7 @@
         .stat-val.total { color: var(--text-color); font-size: 12.5px; }
         .stat-val.timer { color: var(--primary); font-size: 12.5px; font-variant-numeric: tabular-nums; }
         .stat-val.word-timer { color: var(--accent); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-        .stat-val.word-timer.over-10s { color: var(--error); font-weight: 800; }
+        .stat-val.word-timer.over-10s { color: var(--slow-highlight); font-weight: 800; }
         .stat-reset-btn {
             background-color: var(--bg-color);
             color: var(--text-muted);
@@ -604,17 +610,37 @@
         .stat-reset-btn span:first-child { font-size: 12px; font-weight: 800; }
         .stat-reset-btn span:last-child { font-size: 8.5px; font-weight: 700; text-transform: uppercase; }
 
-        :root[data-theme="light"] tr.history-row-slow { background-color: rgba(255, 193, 7, 0.22); }
-        :root[data-theme="dark"] tr.history-row-slow { background-color: rgba(255, 193, 106, 0.16); }
-        tr.history-row-slow td:first-child { box-shadow: inset 3px 0 0 var(--warning); }
+        tr.history-row-slow { background-color: var(--slow-highlight-bg); }
+        tr.history-row-slow td:first-child { box-shadow: inset 3px 0 0 var(--slow-highlight); }
         .history-time-slow {
             display: inline-block;
             padding: 2px 6px;
             border-radius: 6px;
             font-weight: 800;
+            background-color: var(--slow-highlight-pill-bg);
+            color: var(--slow-highlight);
         }
-        :root[data-theme="light"] .history-time-slow { background-color: rgba(245, 158, 11, 0.22); color: #B45309; }
-        :root[data-theme="dark"] .history-time-slow { background-color: rgba(255, 193, 106, 0.24); color: #FFC16A; }
+        .history-threshold-ctrl {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2px 7px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .history-threshold-ctrl select {
+            width: auto;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--slow-highlight);
+            padding: 1px 0;
+        }
 
         .quiz-card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; flex: 1; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.02); overflow-y: auto; position: relative; }
         .quiz-question-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -1065,7 +1091,29 @@
     <div class="modal-content" onclick="event.stopPropagation()" style="max-height: 78vh; display: flex; flex-direction: column; width: 94%; max-width: 460px; padding: 16px;">
         <span class="modal-close" onclick="closeTypingHistory()">&times;</span>
         <h3 style="margin-top: 0; margin-bottom: 4px; color: var(--text-color); font-size: 16px;">📝 Lịch sử gõ từ</h3>
-        <div id="history-total-time-summary" style="font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 10px;">⏱️ Tổng thời gian: 00:00</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+            <div id="history-total-time-summary" style="font-size: 12px; font-weight: 700; color: var(--primary);">⏱️ Tổng thời gian: 00:00</div>
+            <label class="history-threshold-ctrl" title="Thời gian tối đa để highlight từ chậm">
+                <span>Highlight &gt;</span>
+                <select id="history-slow-threshold" onchange="changeSlowHighlightThreshold(this.value)">
+                    <option value="0">Tắt</option>
+                    <option value="3">3s</option>
+                    <option value="4">4s</option>
+                    <option value="5">5s</option>
+                    <option value="6">6s</option>
+                    <option value="7">7s</option>
+                    <option value="8">8s</option>
+                    <option value="9">9s</option>
+                    <option value="10">10s</option>
+                    <option value="12">12s</option>
+                    <option value="15">15s</option>
+                    <option value="20">20s</option>
+                    <option value="30">30s</option>
+                    <option value="45">45s</option>
+                    <option value="60">60s</option>
+                </select>
+            </label>
+        </div>
         <div style="flex: 1; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-color);">
             <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
                 <thead style="position: sticky; top: 0; background: var(--blur-bg); z-index: 10;">
@@ -1115,6 +1163,10 @@
             <div class="picker-item">
                 <label>Màu Chữ:</label>
                 <input type="color" id="cp-text" onchange="applyCustomColorStyle()">
+            </div>
+            <div class="picker-item" style="grid-column: 1 / -1;">
+                <label>Highlight Quá Thời Gian:</label>
+                <input type="color" id="cp-slow" onchange="applyCustomColorStyle()">
             </div>
         </div>
         
@@ -1386,13 +1438,31 @@
         return `${mins}m${remSec}s`;
     }
 
+    function getSlowHighlightThresholdSec() {
+        const saved = localStorage.getItem('typing_slow_threshold_sec');
+        if (saved !== null && saved !== '' && !isNaN(Number(saved))) {
+            return Math.max(0, Number(saved));
+        }
+        return 10;
+    }
+
+    function changeSlowHighlightThreshold(val) {
+        const sec = Math.max(0, Number(val) || 0);
+        localStorage.setItem('typing_slow_threshold_sec', String(sec));
+        updateTypingTimerUI();
+        if (document.getElementById('typing-history-modal').style.display === 'flex') {
+            openTypingHistory();
+        }
+    }
+
     function updateTypingTimerUI() {
         const totalEl = document.getElementById('type-total-timer');
         const wordEl = document.getElementById('type-word-timer');
         if (totalEl) totalEl.innerText = formatTotalDuration(typingTotalElapsedMs);
         if (wordEl) {
             wordEl.innerText = formatWordDuration(typingWordElapsedMs);
-            wordEl.classList.toggle('over-10s', typingWordElapsedMs > 10000);
+            const thresholdMs = getSlowHighlightThresholdSec() * 1000;
+            wordEl.classList.toggle('over-10s', thresholdMs > 0 && typingWordElapsedMs > thresholdMs);
         }
     }
 
@@ -1537,15 +1607,34 @@
         meta.setAttribute('content', rawBg ? rgb2hex(rawBg) : fallback);
     }
 
+    function hexToRgba(hex, alpha) {
+        const cleanHex = rgb2hex(hex).replace('#', '');
+        const r = parseInt(cleanHex.slice(0, 2), 16) || 0;
+        const g = parseInt(cleanHex.slice(2, 4), 16) || 0;
+        const b = parseInt(cleanHex.slice(4, 6), 16) || 0;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applySlowHighlightVars(colorVal, theme) {
+        if (!colorVal) return;
+        const isLight = theme === 'light';
+        document.documentElement.style.setProperty('--slow-highlight', colorVal);
+        document.documentElement.style.setProperty('--slow-highlight-bg', hexToRgba(colorVal, isLight ? 0.10 : 0.14));
+        document.documentElement.style.setProperty('--slow-highlight-pill-bg', hexToRgba(colorVal, isLight ? 0.16 : 0.22));
+    }
+
     function applySavedCustomColors(theme) {
+        const props = ['--bg-color', '--card-bg', '--primary', '--secondary', '--accent', '--text-color', '--slow-highlight', '--slow-highlight-bg', '--slow-highlight-pill-bg'];
+        props.forEach(p => document.documentElement.style.removeProperty(p));
         const customColors = JSON.parse(localStorage.getItem(`custom_colors_${theme}`));
         if (customColors) {
             for (const [key, value] of Object.entries(customColors)) {
-                document.documentElement.style.setProperty(key, value);
+                if (key === '--slow-highlight') {
+                    applySlowHighlightVars(value, theme);
+                } else {
+                    document.documentElement.style.setProperty(key, value);
+                }
             }
-        } else {
-            const props = ['--bg-color', '--card-bg', '--primary', '--secondary', '--accent', '--text-color'];
-            props.forEach(p => document.documentElement.style.removeProperty(p));
         }
         syncBrowserThemeColor();
     }
@@ -1561,6 +1650,7 @@
         document.getElementById('cp-secondary').value = rgb2hex(computedStyle.getPropertyValue('--secondary').trim()); 
         document.getElementById('cp-accent').value = rgb2hex(computedStyle.getPropertyValue('--accent').trim());
         document.getElementById('cp-text').value = rgb2hex(computedStyle.getPropertyValue('--text-color').trim());
+        document.getElementById('cp-slow').value = rgb2hex(computedStyle.getPropertyValue('--slow-highlight').trim());
         
         document.getElementById('color-custom-modal').style.display = 'flex';
     }
@@ -1577,10 +1667,15 @@
             '--primary': document.getElementById('cp-primary').value,
             '--secondary': document.getElementById('cp-secondary').value,
             '--accent': document.getElementById('cp-accent').value,
-            '--text-color': document.getElementById('cp-text').value
+            '--text-color': document.getElementById('cp-text').value,
+            '--slow-highlight': document.getElementById('cp-slow').value
         };
         for (const [key, val] of Object.entries(config)) {
-            document.documentElement.style.setProperty(key, val);
+            if (key === '--slow-highlight') {
+                applySlowHighlightVars(val, theme);
+            } else {
+                document.documentElement.style.setProperty(key, val);
+            }
         }
         localStorage.setItem(`custom_colors_${theme}`, JSON.stringify(config));
         syncBrowserThemeColor();
@@ -2474,6 +2569,13 @@
     function openTypingHistory() {
         const tbody = document.getElementById('type-history-tbody');
         const totalSummaryEl = document.getElementById('history-total-time-summary');
+        const thresholdSec = getSlowHighlightThresholdSec();
+        const thresholdSelect = document.getElementById('history-slow-threshold');
+        if (thresholdSelect) {
+            thresholdSelect.value = String(thresholdSec);
+        }
+        const thresholdMs = thresholdSec * 1000;
+
         if (totalSummaryEl) {
             totalSummaryEl.innerText = `⏱️ Tổng thời gian phiên gõ: ${formatTotalDuration(typingTotalElapsedMs)}`;
         }
@@ -2495,7 +2597,7 @@
                 const statusColor = h.status === 'Đúng'
                     ? 'var(--success)'
                     : (h.status === 'Bỏ Qua' ? '#FACC15' : 'var(--error)');
-                const isSlow = typeof h.timeMs === 'number' && h.timeMs > 10000;
+                const isSlow = thresholdMs > 0 && typeof h.timeMs === 'number' && h.timeMs > thresholdMs;
                 const timeStr = h.timeMs !== undefined ? formatWordDuration(h.timeMs) : '-';
                 const timeHtml = isSlow
                     ? `<span class="history-time-slow">${timeStr}</span>`
