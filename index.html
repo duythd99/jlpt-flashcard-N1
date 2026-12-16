@@ -176,6 +176,59 @@
             }
         }
 
+        /* Căn chỉnh tab Gõ Từ trên điện thoại khi bàn phím ảo bật lên */
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .header-row {
+            margin-top: max(env(safe-area-inset-top), 2px);
+            margin-bottom: 2px;
+            min-height: 24px;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .container {
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .controls-row {
+            padding: 4px 8px;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .mode-btn {
+            padding: 5px 2px;
+            font-size: 11.5px;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .quiz-stats-board {
+            padding: 4px 6px;
+            margin-bottom: 0;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .typing-progress-wrap {
+            margin: 0 0 2px 0;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .quiz-card {
+            justify-content: flex-start;
+            padding: 10px 12px;
+            gap: 8px;
+            scroll-margin-top: 8px;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .quiz-question {
+            font-size: 36px;
+            line-height: 1.15;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .quiz-hint-wrapper {
+            font-size: 12px;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .quiz-hint-text {
+            font-size: 16px;
+            margin-top: 2px;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .game-input {
+            padding: 9px 10px;
+            font-size: 15px;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .type-actions .mode-btn {
+            padding: 7px 8px;
+            font-size: 12px;
+        }
+        body:not(.layout-ipad):not(.layout-desktop).keyboard-open .type-shortcut-note {
+            display: none;
+        }
+
         .filter-sub-row {
             display: flex;
             justify-content: space-between;
@@ -679,28 +732,42 @@
         .quiz-hint-hv { color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
 
         #type-feedback {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             text-align: center;
             font-weight: bold;
             font-size: 20px;
             min-height: 30px;
             line-height: 1.4;
             margin: 0;
+            width: 100%;
+            box-sizing: border-box;
             transition: background-color 0.2s, border-color 0.2s;
         }
+        .type-feedback-main {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-width: 100%;
+        }
         #type-feedback.is-correct-box {
-            padding: 6px 12px;
-            border-radius: 12px;
-            border: 1.5px solid var(--success);
-            background-color: var(--bg-lvl-good);
-            width: 100%;
+            padding: 0;
+            border: none;
+            background-color: transparent;
+            width: auto;
+            max-width: 100%;
             box-sizing: border-box;
         }
         #type-feedback.is-wrong-box {
-            padding: 8px 12px;
-            border-radius: 12px;
-            border: 1.5px solid var(--error);
-            background-color: var(--bg-lvl-again);
-            width: 100%;
+            padding: 0;
+            border: none;
+            background-color: transparent;
+            width: auto;
+            max-width: 100%;
             box-sizing: border-box;
             animation: wrongShake 0.24s ease;
         }
@@ -711,13 +778,19 @@
         }
         .type-status-correct {
             font-weight: 800;
-            margin-right: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            line-height: 1.3;
         }
         :root[data-theme="light"] .type-status-correct { color: #15803D; }
         :root[data-theme="dark"] .type-status-correct { color: #7BD4A3; }
         .type-status-wrong {
             font-weight: 800;
-            margin-right: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            line-height: 1.3;
         }
         :root[data-theme="light"] .type-status-wrong { color: #DC2626; }
         :root[data-theme="dark"] .type-status-wrong { color: #FF6B6B; }
@@ -727,7 +800,15 @@
             padding: 2px 10px;
             border-radius: 8px;
             font-weight: 800;
-            display: inline-block;
+            font-family: "Noto Sans JP", sans-serif;
+            font-size: 20px;
+            line-height: 1.3;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+            box-sizing: border-box;
             box-shadow: 0 2px 6px rgba(255, 224, 138, 0.35);
         }
         :root[data-theme="light"] .type-answer-highlight.is-correct {
@@ -760,6 +841,25 @@
             font-weight: 600;
             color: var(--text-muted);
             line-height: 1.35;
+        }
+
+        /* Đồng nhất tuyệt đối khung highlight cách đọc trên iPad và Laptop như trên điện thoại */
+        body.layout-ipad #type-feedback,
+        body.layout-desktop #type-feedback {
+            font-size: 20px;
+            line-height: 1.4;
+        }
+        body.layout-ipad .type-answer-highlight,
+        body.layout-desktop .type-answer-highlight {
+            font-size: 20px;
+            padding: 2px 10px;
+            border-radius: 8px;
+            line-height: 1.3;
+        }
+        body.layout-ipad .type-wrong-diff,
+        body.layout-desktop .type-wrong-diff {
+            font-size: 13px;
+            margin-top: 5px;
         }
         :root[data-theme="light"] .game-input.input-correct { border-color: #22C55E !important; background-color: rgba(34, 197, 94, 0.08); }
         :root[data-theme="dark"] .game-input.input-correct { border-color: #7BD4A3 !important; background-color: rgba(123, 212, 163, 0.10); }
@@ -1121,7 +1221,7 @@
             <span id="typing-progress-text" class="typing-progress-label">0 / 0 (0%)</span>
         </div>
 
-        <div class="quiz-card">
+        <div class="quiz-card" id="typing-quiz-card">
             <div class="quiz-question-row">
                 <div class="quiz-question" id="type-q">-</div>
                 <button type="button" id="type-star-btn" class="quiz-star-btn" onclick="toggleCurrentTypingStar(event)" title="Thêm vào từ cần chú ý (Phím tắt: Shift)">☆</button>
@@ -1148,7 +1248,7 @@
             </div>
             
             <form id="type-form" style="width: 100%; margin: 0;" onsubmit="handleTypingSubmit(event)">
-                <input type="text" id="type-input" class="game-input" placeholder="読み方..." enterkeyhint="done" onkeydown="checkTyping(event)" oninput="handleTypingInputEvent(event)" oncompositionstart="triggerTypingTimerStart()" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                <input type="text" id="type-input" class="game-input" placeholder="読み方..." enterkeyhint="done" onkeydown="checkTyping(event)" oninput="handleTypingInputEvent(event)" onfocus="handleTypingInputFocus()" onblur="handleTypingInputBlur()" oncompositionstart="triggerTypingTimerStart()" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
             </form>
             
             <div class="type-actions">
@@ -1234,20 +1334,10 @@
                 <span>Highlight &gt;</span>
                 <select id="history-slow-threshold" onchange="changeSlowHighlightThreshold(this.value)">
                     <option value="0">Tắt</option>
-                    <option value="3">3s</option>
-                    <option value="4">4s</option>
-                    <option value="5">5s</option>
-                    <option value="6">6s</option>
-                    <option value="7">7s</option>
-                    <option value="8">8s</option>
-                    <option value="9">9s</option>
                     <option value="10">10s</option>
-                    <option value="12">12s</option>
                     <option value="15">15s</option>
                     <option value="20">20s</option>
                     <option value="30">30s</option>
-                    <option value="45">45s</option>
-                    <option value="60">60s</option>
                 </select>
             </label>
         </div>
@@ -1314,8 +1404,8 @@
     </div>
 </div>
 
-<!-- Nút & Modal Chia Sẻ Tiến Độ (Không cần cùng mạng cục bộ) -->
-<button id="share-fab" style="position: fixed; bottom: calc(env(safe-area-inset-bottom) + 12px); right: 16px; z-index: 1999; background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 18px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;" title="Chia sẻ tiến độ giữa máy tính và điện thoại">📤</button>
+<!-- Nút & Modal Chia Sẻ Tiến Độ (Chỉ hiện ở tab Danh Sách) -->
+<button id="share-fab" style="position: fixed; bottom: calc(env(safe-area-inset-bottom) + 12px); right: 16px; z-index: 1999; background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 18px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: none; align-items: center; justify-content: center;" title="Chia sẻ tiến độ giữa máy tính và điện thoại">📤</button>
 
 <div id="share-modal" class="modal-overlay" onclick="closeShareModal()">
     <div class="modal-content" onclick="event.stopPropagation()" style="max-width: 365px; padding: 20px 16px;">
@@ -1378,6 +1468,56 @@
         return 'phone';
     }
 
+    function syncShareFabVisibility(tabId) {
+        const fab = document.getElementById('share-fab');
+        if (!fab) return;
+        const activeTab = tabId || (document.getElementById('tab-manager') && document.getElementById('tab-manager').style.display === 'flex' ? 'tab-manager' : '');
+        fab.style.display = activeTab === 'tab-manager' ? 'flex' : 'none';
+    }
+
+    function alignTypingCardForPhoneKeyboard() {
+        const typingTab = document.getElementById('tab-typing');
+        const card = document.getElementById('typing-quiz-card');
+        const isPhoneLayout = !document.body.classList.contains('layout-ipad') && !document.body.classList.contains('layout-desktop');
+        const inputFocused = document.activeElement && document.activeElement.id === 'type-input';
+        const isTypingActive = typingTab && typingTab.style.display === 'flex';
+
+        let vvHeight = window.innerHeight;
+        let vvOffsetTop = 0;
+        let keyboardVisible = false;
+
+        if (window.visualViewport) {
+            vvHeight = window.visualViewport.height;
+            vvOffsetTop = window.visualViewport.offsetTop || 0;
+            keyboardVisible = isPhoneLayout && isTypingActive && (window.innerHeight - vvHeight > 120 || inputFocused);
+        } else {
+            keyboardVisible = isPhoneLayout && isTypingActive && inputFocused;
+        }
+
+        document.body.classList.toggle('keyboard-open', keyboardVisible);
+
+        if (isPhoneLayout && isTypingActive && keyboardVisible) {
+            document.body.style.height = `${Math.round(vvHeight)}px`;
+            document.body.style.transform = vvOffsetTop > 0 ? `translateY(${Math.round(vvOffsetTop)}px)` : '';
+            if (card) {
+                card.scrollTop = 0;
+                card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+        } else {
+            document.body.style.height = '';
+            document.body.style.transform = '';
+        }
+    }
+
+    function handleTypingInputFocus() {
+        setTimeout(alignTypingCardForPhoneKeyboard, 60);
+        setTimeout(alignTypingCardForPhoneKeyboard, 280);
+    }
+
+    function handleTypingInputBlur() {
+        setTimeout(alignTypingCardForPhoneKeyboard, 80);
+    }
+
     function applyLayoutMode(mode) {
         const validMode = ['auto', 'phone', 'ipad', 'desktop'].includes(mode) ? mode : 'auto';
         document.documentElement.setAttribute('data-layout', validMode);
@@ -1405,6 +1545,7 @@
                 btn.innerText = '📱 Điện thoại';
             }
         }
+        alignTypingCardForPhoneKeyboard();
     }
 
     function cycleLayoutMode() {
@@ -1416,20 +1557,28 @@
     window.addEventListener('pageshow', (event) => {
         window.scrollTo(0, 0);
         document.body.style.height = '';
+        document.body.style.transform = '';
         applyLayoutMode(localStorage.getItem('app_layout_mode') || 'auto');
+        syncShareFabVisibility();
     });
     window.addEventListener('resize', () => {
-        document.body.style.height = '';
         if ((localStorage.getItem('app_layout_mode') || 'auto') === 'auto') {
             applyLayoutMode('auto');
+        } else {
+            alignTypingCardForPhoneKeyboard();
         }
     });
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', alignTypingCardForPhoneKeyboard);
+        window.visualViewport.addEventListener('scroll', alignTypingCardForPhoneKeyboard);
+    }
 
     (function() {
         const savedTheme = localStorage.getItem('app_theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
         applySavedCustomColors(savedTheme);
         applyLayoutMode(localStorage.getItem('app_layout_mode') || 'auto');
+        syncShareFabVisibility();
     })();
 
     let toastTimeout = null;
@@ -1719,6 +1868,7 @@
         syncBrowserThemeColor();
         applyLayoutMode(localStorage.getItem('app_layout_mode') || 'auto');
         initSheetSelect(); 
+        syncShareFabVisibility();
     };
 
     function toggleTheme() {
@@ -2149,6 +2299,8 @@
         
         document.getElementById(tabId).style.display = 'flex';
         if(btn) btn.classList.add('active');
+        syncShareFabVisibility(tabId);
+
         if(tabId === 'tab-manager') {
             document.getElementById('vocab-search-input').value = '';
             renderManagerList();
@@ -2168,8 +2320,13 @@
             }
             setTimeout(() => {
                 const inp = document.getElementById('type-input');
-                if (inp && !inp.disabled) inp.focus();
+                if (inp && !inp.disabled) {
+                    inp.focus({ preventScroll: true });
+                    alignTypingCardForPhoneKeyboard();
+                }
             }, 150); 
+        } else {
+            alignTypingCardForPhoneKeyboard();
         }
         if(tabId === 'tab-flashcard') {
             syncFilteredListWithoutReset();
@@ -2535,6 +2692,7 @@
             }
 
             i.value = ''; i.disabled = true;
+            alignTypingCardForPhoneKeyboard();
             openTypingHistory();
             return;
         }
@@ -2542,7 +2700,7 @@
         if (starBtn) starBtn.style.display = '';
         if (hintWrap) hintWrap.style.display = '';
         if (summaryBox) summaryBox.style.display = 'none';
-        if (fb) fb.style.display = '';
+        if (fb) fb.style.display = 'flex';
         if (typeForm) typeForm.style.display = '';
         if (skipBtn) skipBtn.style.display = '';
         if (restartBtn) restartBtn.style.display = 'none';
@@ -2577,10 +2735,12 @@
             updateTypingTimerUI();
             if (document.getElementById('tab-typing').style.display === 'flex') {
                 i.focus({ preventScroll: true });
+                alignTypingCardForPhoneKeyboard();
             }
         } else if (document.getElementById('tab-typing').style.display === 'flex') {
             startTypingTimers(true);
             i.focus({ preventScroll: true });
+            alignTypingCardForPhoneKeyboard();
         } else {
             updateTypingTimerUI();
         }
@@ -2607,6 +2767,7 @@
         const v = rawVal.toLowerCase(); 
         if (!v) {
             i.focus({ preventScroll: true });
+            alignTypingCardForPhoneKeyboard();
             return;
         }
 
@@ -2630,8 +2791,6 @@
         typingStats.total += 1;
         document.getElementById('type-hint').classList.add('revealed');
         const correctKana = typeCurrent.kana || typeCurrent.kanji;
-        const hvText = typeCurrent.hanviet || autoTranslateHanViet(typeCurrent.kanji);
-        const hvBadge = hvText ? `<span class="type-feedback-hv">(${hvText})</span>` : '';
 
         const fb = document.getElementById('type-feedback');
         fb.classList.remove('is-correct-box', 'is-wrong-box');
@@ -2645,7 +2804,7 @@
             i.classList.add('input-correct');
             fb.classList.add('is-correct-box');
             fb.style.color = 'var(--text-color)'; 
-            fb.innerHTML = `<span class="type-status-correct">✅ Đúng!</span> <span class="type-answer-highlight is-correct">${correctKana}</span>${hvBadge}`; 
+            fb.innerHTML = `<div class="type-feedback-main"><span class="type-status-correct">✅ Đúng!</span><span class="type-answer-highlight is-correct">${correctKana}</span></div>`; 
             typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, timeMs: wordTimeMs, status: 'Đúng', color: 'var(--text-color)' });
         } else { 
             typingStats.wrong += 1; 
@@ -2655,11 +2814,12 @@
             void fb.offsetWidth;
             fb.classList.add('is-wrong-box');
             fb.style.color = 'var(--text-color)'; 
-            fb.innerHTML = `<span class="type-status-wrong">❌ Sai!</span> <span class="type-answer-highlight is-wrong">${correctKana}</span>${hvBadge}<div class="type-wrong-diff">Bạn gõ: ${renderDiff(rawVal, correctKana)}</div>`; 
+            fb.innerHTML = `<div class="type-feedback-main"><span class="type-status-wrong">❌ Sai!</span><span class="type-answer-highlight is-wrong">${correctKana}</span></div><div class="type-wrong-diff">Bạn gõ: ${renderDiff(rawVal, correctKana)}</div>`; 
             typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: rawVal, timeMs: wordTimeMs, status: 'Sai', color: 'var(--text-color)' });
         }
 
         renderTypingExample(typeCurrent);
+        alignTypingCardForPhoneKeyboard();
 
         speakJapaneseText(null, correctKana, () => {
             loadNextType();
@@ -2689,8 +2849,6 @@
         updateTypingProgressUI();
 
         const correctKana = typeCurrent.kana || typeCurrent.kanji;
-        const hvText = typeCurrent.hanviet || autoTranslateHanViet(typeCurrent.kanji);
-        const hvBadge = hvText ? `<span class="type-feedback-hv">(${hvText})</span>` : '';
 
         typingStats.total += 1; 
         typingStats.wrong += 1; 
@@ -2702,10 +2860,11 @@
         i.classList.remove('input-correct', 'input-wrong');
         fb.style.fontSize = '20px';
         fb.style.color = 'var(--text-muted)';
-        fb.innerHTML = `Đáp án: <span class="type-answer-highlight">${correctKana}</span>${hvBadge}`;
+        fb.innerHTML = `<div class="type-feedback-main"><span>Đáp án:</span><span class="type-answer-highlight">${correctKana}</span></div>`;
         document.getElementById('type-hint').classList.add('revealed');
 
         renderTypingExample(typeCurrent);
+        alignTypingCardForPhoneKeyboard();
         
         typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: '(Bỏ qua)', timeMs: wordTimeMs, status: 'Bỏ Qua', color: '#FACC15' });
 
