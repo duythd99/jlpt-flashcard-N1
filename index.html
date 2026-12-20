@@ -951,6 +951,41 @@
             margin: 2px 2px 4px 2px;
             flex-shrink: 0;
         }
+        .manager-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+        .kana-only-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 2px 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            user-select: none;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .kana-only-filter input[type="checkbox"] {
+            margin: 0;
+            width: 13px;
+            height: 13px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .kana-only-filter.active {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
         .manager-count-badge {
             font-size: 11.5px;
             font-weight: 700;
@@ -963,7 +998,7 @@
             flex-shrink: 0;
         }
 
-        .vocab-table-wrapper { flex: 1; min-height: 200px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); -webkit-overflow-scrolling: touch; margin-bottom: 2px; padding-bottom: 52px; }
+        .vocab-table-wrapper { flex: 1; min-height: 200px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); -webkit-overflow-scrolling: touch; margin-bottom: 2px; padding-bottom: 52px; scroll-behavior: smooth; }
         .vocab-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
         .vocab-table th, .vocab-table td { padding: 8px 4px; border-bottom: 1px solid var(--border-color); vertical-align: middle; white-space: nowrap; }
         .vocab-table th { background: var(--primary); color: #FFFFFF; position: sticky; top: 0; z-index: 100; font-weight: 600; }
@@ -1040,6 +1075,42 @@
             background-color: var(--primary);
             border-color: var(--primary);
             color: #FFFFFF;
+        }
+
+        /* Cụm nút mũi tên cuộn lên / xuống ở góc dưới bên phải tab Danh Sách */
+        #list-scroll-fab {
+            position: fixed;
+            bottom: calc(env(safe-area-inset-bottom) + 12px);
+            right: 66px;
+            z-index: 1998;
+            display: none;
+            flex-direction: row;
+            align-items: center;
+            gap: 6px;
+        }
+        .list-scroll-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s, border-color 0.2s, background-color 0.2s, color 0.2s;
+        }
+        .list-scroll-btn:hover {
+            border-color: var(--primary);
+            background-color: var(--primary);
+            color: #FFFFFF;
+        }
+        .list-scroll-btn:active {
+            transform: scale(0.92);
         }
 
         /* Toast thông báo phím tắt nhanh */
@@ -1272,7 +1343,12 @@
         </div>
 
         <div class="manager-header-row">
-            <h3 id="manager-title" style="margin:0; font-size:12.5px; color:var(--text-color); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Danh sách</h3>
+            <div class="manager-header-left">
+                <h3 id="manager-title" style="margin:0; font-size:12.5px; color:var(--text-color); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Danh sách</h3>
+                <label id="kana-only-label" class="kana-only-filter" title="Chỉ hiển thị từ vựng Hiragana và Katakana (không có Kanji)">
+                    <input type="checkbox" id="only-kana-only" onchange="filterManagerList()"> あ/ア Không Kanji
+                </label>
+            </div>
             <span id="manager-count" class="manager-count-badge">Tổng: 0 từ</span>
         </div>
         <div class="vocab-table-wrapper">
@@ -1404,6 +1480,12 @@
     </div>
 </div>
 
+<!-- Cụm 2 mũi tên cuộn lên trên cùng / xuống cuối cùng danh sách (Chỉ hiện ở tab Danh Sách) -->
+<div id="list-scroll-fab">
+    <button type="button" class="list-scroll-btn" onclick="scrollVocabList('top')" title="Cuộn lên trên cùng danh sách">▲</button>
+    <button type="button" class="list-scroll-btn" onclick="scrollVocabList('bottom')" title="Cuộn xuống cuối cùng danh sách">▼</button>
+</div>
+
 <!-- Nút & Modal Chia Sẻ Tiến Độ (Chỉ hiện ở tab Danh Sách) -->
 <button id="share-fab" style="position: fixed; bottom: calc(env(safe-area-inset-bottom) + 12px); right: 16px; z-index: 1999; background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 18px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: none; align-items: center; justify-content: center;" title="Chia sẻ tiến độ giữa máy tính và điện thoại">📤</button>
 
@@ -1470,9 +1552,21 @@
 
     function syncShareFabVisibility(tabId) {
         const fab = document.getElementById('share-fab');
-        if (!fab) return;
+        const scrollFab = document.getElementById('list-scroll-fab');
         const activeTab = tabId || (document.getElementById('tab-manager') && document.getElementById('tab-manager').style.display === 'flex' ? 'tab-manager' : '');
-        fab.style.display = activeTab === 'tab-manager' ? 'flex' : 'none';
+        const isManager = activeTab === 'tab-manager';
+        if (fab) fab.style.display = isManager ? 'flex' : 'none';
+        if (scrollFab) scrollFab.style.display = isManager ? 'flex' : 'none';
+    }
+
+    function scrollVocabList(direction) {
+        const wrapper = document.querySelector('#tab-manager .vocab-table-wrapper');
+        if (!wrapper) return;
+        if (direction === 'top') {
+            wrapper.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (direction === 'bottom') {
+            wrapper.scrollTo({ top: wrapper.scrollHeight, behavior: 'smooth' });
+        }
     }
 
     function alignTypingCardForPhoneKeyboard() {
@@ -1995,6 +2089,15 @@
             }
         }
         return result.length > 0 ? result.join(" ") : "";
+    }
+
+    function isKanaOnlyWord(wordObj) {
+        if (!wordObj) return false;
+        const wordText = String(wordObj.kanji || wordObj.kana || '').trim();
+        if (!wordText) return false;
+        const hasKanji = /[\u4e00-\u9faf\u3400-\u4dbf]/.test(wordText);
+        if (hasKanji) return false;
+        return /[\u3040-\u309f\u30a0-\u30ff]/.test(wordText);
     }
 
     function highlightSearchKeyword(text, keyword) {
@@ -2966,6 +3069,10 @@
         const tbody = document.getElementById('vocab-list-tbody'); tbody.innerHTML = '';
         const isOnlyBookmarked = document.getElementById('only-bookmarked').checked;
         const selectedLevel = document.getElementById('level-filter').value;
+        const kanaOnlyInput = document.getElementById('only-kana-only');
+        const isKanaOnly = !!(kanaOnlyInput && kanaOnlyInput.checked);
+        const kanaOnlyLabel = document.getElementById('kana-only-label');
+        if (kanaOnlyLabel) kanaOnlyLabel.classList.toggle('active', isKanaOnly);
         let matchedCount = 0;
         
         for (const sheetName in db) {
@@ -2980,6 +3087,8 @@
                 
                 const matchLevel = selectedLevel === 'all' || getWordDifficulty(w) === selectedLevel;
                 if (!matchLevel) return;
+
+                if (isKanaOnly && !isKanaOnlyWord(w)) return;
                 
                 const kj = (w.kanji || '').toLowerCase(); 
                 const hv = (w.hanviet || autoTranslateHanViet(w.kanji)).toLowerCase();
