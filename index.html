@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="N1 Tettei">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" id="meta-theme-color" content="#0E1A2B">
+    <meta name="theme-color" id="meta-theme-color" content="#141518">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,57 +20,57 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         :root[data-theme="light"] {
-            --bg-color: #F0F7FF;
-            --card-bg: #FDFFFF;
-            --primary: #7BB6FF;
-            --secondary: #A8D5FF;
-            --accent: #FFD6A5;
-            --success: #A7E3C2;
-            --warning: #FFE08A;
-            --error: #FFB3B3;
-            --text-color: #1E3A8A;
-            --text-muted: #64748B;
-            --border-color: #D6E4F7;
-            --blur-bg: #E2E8F0;
-            --option-bg: #FFFFFF;
-            --option-text: #1E3A8A;
-            --highlight-bg: rgba(255, 214, 165, 0.6);
-            --highlight-text: #1E3A8A;
-            --slow-highlight: #9333EA;
-            --slow-highlight-bg: rgba(147, 51, 234, 0.10);
-            --slow-highlight-pill-bg: rgba(147, 51, 234, 0.16);
+            --bg-color: #F6F5F2;
+            --card-bg: #FCFBF9;
+            --primary: #4A7BD0;
+            --secondary: #4F9A8A;
+            --accent: #D9824C;
+            --success: #4E9A6E;
+            --warning: #C99A3B;
+            --error: #D06363;
+            --text-color: #262930;
+            --text-muted: #686E7A;
+            --border-color: #E2DFD9;
+            --blur-bg: #EAE8E3;
+            --option-bg: #FCFBF9;
+            --option-text: #262930;
+            --highlight-bg: rgba(217, 130, 76, 0.22);
+            --highlight-text: #8C461B;
+            --slow-highlight: #8A6BB8;
+            --slow-highlight-bg: rgba(138, 107, 184, 0.12);
+            --slow-highlight-pill-bg: rgba(138, 107, 184, 0.18);
             
-            --bg-lvl-again: rgba(255, 179, 179, 0.2);
-            --bg-lvl-hard: rgba(255, 224, 138, 0.2);
-            --bg-lvl-good: rgba(167, 227, 194, 0.2);
-            --bg-lvl-easy: rgba(168, 213, 255, 0.2);
+            --bg-lvl-again: rgba(208, 99, 99, 0.14);
+            --bg-lvl-hard: rgba(201, 154, 59, 0.14);
+            --bg-lvl-good: rgba(78, 154, 110, 0.14);
+            --bg-lvl-easy: rgba(74, 123, 208, 0.14);
         }
 
         :root[data-theme="dark"] {
-            --bg-color: #0E1A2B;
-            --card-bg: #16233A;
-            --primary: #7FB8FF;
-            --secondary: #9CC8FF;
-            --accent: #FFD6A5;
-            --success: #7BD4A3;
-            --warning: #FFC16A;
-            --error: #FF6B6B;
-            --text-color: #E6F1FF;
-            --text-muted: #A3B1C6;
-            --border-color: #23324A;
-            --blur-bg: #1B2B3A;
-            --option-bg: #16233A;
-            --option-text: #E6F1FF;
-            --highlight-bg: rgba(255, 193, 106, 0.3);
-            --highlight-text: #FFC16A;
-            --slow-highlight: #C084FC;
-            --slow-highlight-bg: rgba(192, 132, 252, 0.14);
-            --slow-highlight-pill-bg: rgba(192, 132, 252, 0.22);
+            --bg-color: #141518;
+            --card-bg: #1E2025;
+            --primary: #73A2F5;
+            --secondary: #6AC2AE;
+            --accent: #E8A87C;
+            --success: #74C697;
+            --warning: #E6C373;
+            --error: #E57A7A;
+            --text-color: #E8EAF0;
+            --text-muted: #989FA9;
+            --border-color: #2D3139;
+            --blur-bg: #262930;
+            --option-bg: #1E2025;
+            --option-text: #E8EAF0;
+            --highlight-bg: rgba(232, 168, 124, 0.24);
+            --highlight-text: #F2C19E;
+            --slow-highlight: #B392E8;
+            --slow-highlight-bg: rgba(179, 146, 232, 0.15);
+            --slow-highlight-pill-bg: rgba(179, 146, 232, 0.24);
 
-            --bg-lvl-again: rgba(255, 107, 107, 0.16);
-            --bg-lvl-hard: rgba(255, 193, 106, 0.16);
-            --bg-lvl-good: rgba(123, 212, 163, 0.16);
-            --bg-lvl-easy: rgba(156, 200, 255, 0.16);
+            --bg-lvl-again: rgba(229, 122, 122, 0.14);
+            --bg-lvl-hard: rgba(230, 195, 115, 0.14);
+            --bg-lvl-good: rgba(116, 198, 151, 0.14);
+            --bg-lvl-easy: rgba(115, 162, 245, 0.14);
         }
 
         html, body {
@@ -168,7 +168,7 @@
                 font-size: 46px;
             }
             body:not(.layout-ipad):not(.layout-desktop) .quiz-question {
-                font-size: 48px;
+                font-size: 44px;
             }
             body:not(.layout-ipad):not(.layout-desktop) .quiz-card {
                 padding: 18px 14px;
@@ -360,7 +360,7 @@
             gap: 12px;
         }
         body.layout-ipad .quiz-question {
-            font-size: 52px;
+            font-size: 48px;
         }
         body.layout-ipad .game-input {
             font-size: 16px;
@@ -494,7 +494,7 @@
             gap: 16px;
         }
         body.layout-desktop .quiz-question {
-            font-size: 58px;
+            font-size: 52px;
         }
         body.layout-desktop .game-input {
             font-size: 17px;
@@ -579,7 +579,7 @@
         .eye-icon { right: 12px; font-size: 11px; color: var(--text-muted); font-weight: 500; }
 
         .word-main { font-size: 42px; font-weight: bold; margin: 0; color: var(--text-color) !important; font-family: "Noto Sans JP", sans-serif; word-break: break-all; }
-        .audio-btn { background: rgba(123, 182, 255, 0.2); border: none; color: var(--primary); border-radius: 50%; width: 28px; height: 28px; font-size: 11px; cursor: pointer; margin-left: 6px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+        .audio-btn { background: rgba(115, 162, 245, 0.16); border: none; color: var(--primary); border-radius: 50%; width: 28px; height: 28px; font-size: 11px; cursor: pointer; margin-left: 6px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
 
         .fb-container-top { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
         .fb-hanviet { font-size: 22px; color: var(--text-color); font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
@@ -724,7 +724,7 @@
 
         .quiz-card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; flex: 1; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.02); overflow-y: auto; position: relative; }
         .quiz-question-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .quiz-question { font-size: 46px; font-weight: bold; text-align: center; color: var(--text-color); margin: 0; font-family: "Klee One", "UD Digi Kyokasho N-R", serif; }
+        .quiz-question { font-size: 42px; font-weight: 600; font-synthesis: none; text-align: center; color: var(--text-color); margin: 0; font-family: "Klee One", "UD Digi Kyokasho N-R", "Noto Sans JP", sans-serif; }
         .quiz-star-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; padding: 2px 4px; line-height: 1; color: var(--text-muted); transition: transform 0.15s; }
         .quiz-star-btn:active { transform: scale(0.9); }
         .quiz-hint-wrapper { text-align: center; font-size: 13px; color: var(--text-muted); }
@@ -783,8 +783,8 @@
             gap: 4px;
             line-height: 1.3;
         }
-        :root[data-theme="light"] .type-status-correct { color: #15803D; }
-        :root[data-theme="dark"] .type-status-correct { color: #7BD4A3; }
+        :root[data-theme="light"] .type-status-correct { color: #3B7D56; }
+        :root[data-theme="dark"] .type-status-correct { color: #74C697; }
         .type-status-wrong {
             font-weight: 800;
             display: inline-flex;
@@ -792,11 +792,11 @@
             gap: 4px;
             line-height: 1.3;
         }
-        :root[data-theme="light"] .type-status-wrong { color: #DC2626; }
-        :root[data-theme="dark"] .type-status-wrong { color: #FF6B6B; }
+        :root[data-theme="light"] .type-status-wrong { color: #B84A4A; }
+        :root[data-theme="dark"] .type-status-wrong { color: #E57A7A; }
         .type-answer-highlight {
-            background-color: #FFE08A;
-            color: #1E293B !important;
+            background-color: #F0D99D;
+            color: #262930 !important;
             padding: 2px 10px;
             border-radius: 8px;
             font-weight: 800;
@@ -809,31 +809,31 @@
             justify-content: center;
             vertical-align: middle;
             box-sizing: border-box;
-            box-shadow: 0 2px 6px rgba(255, 224, 138, 0.35);
+            box-shadow: 0 2px 6px rgba(201, 154, 59, 0.22);
         }
         :root[data-theme="light"] .type-answer-highlight.is-correct {
-            background-color: #DCFCE7;
-            color: #166534 !important;
-            border: 1.5px solid #4ADE80;
+            background-color: #E2F1E8;
+            color: #285E3E !important;
+            border: 1.5px solid #6FB38B;
             box-shadow: none;
         }
         :root[data-theme="dark"] .type-answer-highlight.is-correct {
-            background-color: rgba(123, 212, 163, 0.22);
-            color: #A7F3D0 !important;
-            border: 1.5px solid #7BD4A3;
+            background-color: rgba(116, 198, 151, 0.18);
+            color: #AEE3C5 !important;
+            border: 1.5px solid #74C697;
             box-shadow: none;
         }
         :root[data-theme="light"] .type-answer-highlight.is-wrong {
-            background-color: #FEE2E2;
-            color: #991B1B !important;
-            border: 1.5px solid #F87171;
-            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.22);
+            background-color: #F5E1E1;
+            color: #873232 !important;
+            border: 1.5px solid #D97E7E;
+            box-shadow: 0 2px 8px rgba(208, 99, 99, 0.16);
         }
         :root[data-theme="dark"] .type-answer-highlight.is-wrong {
-            background-color: rgba(255, 107, 107, 0.26);
-            color: #FFE4E6 !important;
-            border: 1.5px solid #FF6B6B;
-            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.22);
+            background-color: rgba(229, 122, 122, 0.20);
+            color: #F5C2C2 !important;
+            border: 1.5px solid #E57A7A;
+            box-shadow: 0 2px 8px rgba(229, 122, 122, 0.16);
         }
         .type-wrong-diff {
             margin-top: 5px;
@@ -861,10 +861,10 @@
             font-size: 13px;
             margin-top: 5px;
         }
-        :root[data-theme="light"] .game-input.input-correct { border-color: #22C55E !important; background-color: rgba(34, 197, 94, 0.08); }
-        :root[data-theme="dark"] .game-input.input-correct { border-color: #7BD4A3 !important; background-color: rgba(123, 212, 163, 0.10); }
-        :root[data-theme="light"] .game-input.input-wrong { border-color: #EF4444 !important; background-color: rgba(239, 68, 68, 0.08); }
-        :root[data-theme="dark"] .game-input.input-wrong { border-color: #FF6B6B !important; background-color: rgba(255, 107, 107, 0.10); }
+        :root[data-theme="light"] .game-input.input-correct { border-color: #4E9A6E !important; background-color: rgba(78, 154, 110, 0.08); }
+        :root[data-theme="dark"] .game-input.input-correct { border-color: #74C697 !important; background-color: rgba(116, 198, 151, 0.10); }
+        :root[data-theme="light"] .game-input.input-wrong { border-color: #D06363 !important; background-color: rgba(208, 99, 99, 0.08); }
+        :root[data-theme="dark"] .game-input.input-wrong { border-color: #E57A7A !important; background-color: rgba(229, 122, 122, 0.10); }
         .type-feedback-hv {
             color: var(--accent);
             font-weight: 800;
@@ -1029,7 +1029,7 @@
         .modal-content { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px 16px; text-align: center; position: relative; width: 88%; max-width: 365px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 2011; max-height: 90vh; overflow-y: auto;}
         .modal-close { position: absolute; top: 8px; right: 14px; font-size: 20px; cursor: pointer; color: var(--text-muted); }
         
-        .modal-kanji { font-size: 54px; font-weight: bold; color: var(--text-color); font-family: "Klee One", "UD Digi Kyokasho N-R", serif; word-break: break-all;}
+        .modal-kanji { font-size: 48px; font-weight: 600; font-synthesis: none; color: var(--text-color); font-family: "Klee One", "UD Digi Kyokasho N-R", "Noto Sans JP", sans-serif; word-break: break-all; }
         .modal-hanviet { margin-top: 6px; font-size: 15px; font-weight: bold; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin: 0; }
         .modal-kana { margin-top: 4px; font-size: 14px; color: var(--text-color); }
         .modal-meaning { margin-top: 6px; font-size: 16px; font-weight: 600; margin-bottom: 6px; }
@@ -1133,6 +1133,10 @@
             transition: opacity 0.2s, transform 0.2s;
             white-space: nowrap;
         }
+        [lang="ja"] {
+            font-synthesis: none;
+        }
+
         #shortcut-toast.show {
             opacity: 1;
             transform: translateX(-50%) translateY(0);
@@ -1190,7 +1194,7 @@
                 <div class="flashcard-front">
                     <span class="card-icon-top star-icon" onclick="toggleStar(event)" title="Phím tắt: Shift">☆</span>
                     <span class="card-icon-top eye-icon">👁️ 0</span>
-                    <div class="word-main" id="fc-front-text">-</div>
+                    <div class="word-main" id="fc-front-text" lang="ja">-</div>
                 </div>
                 
                 <div class="flashcard-back">
@@ -1200,7 +1204,7 @@
                     <div class="fb-container-top">
                         <div class="fb-hanviet" id="fc-hanviet">-</div>
                         <div class="fb-kana">
-                            <span id="fc-kana"></span>
+                            <span id="fc-kana" lang="ja"></span>
                             <button class="audio-btn" onclick="speakCurrentWord(event)">🔊</button>
                         </div>
                     </div>
@@ -1210,7 +1214,7 @@
                     <!-- Hộp câu ví dụ ở Flashcard -->
                     <div id="fc-example-box" class="example-box" style="display: none;" onclick="event.stopPropagation();">
                         <div class="example-jp">
-                            <span id="fc-example-jp"></span>
+                            <span id="fc-example-jp" lang="ja"></span>
                             <button class="audio-btn" style="width:24px; height:24px; font-size:10px;" onclick="speakExampleJpText(event, 'fc-example-jp')">🔊</button>
                         </div>
                         <div class="example-vi-container">
@@ -1294,7 +1298,7 @@
 
         <div class="quiz-card" id="typing-quiz-card">
             <div class="quiz-question-row">
-                <div class="quiz-question" id="type-q">-</div>
+                <div class="quiz-question" id="type-q" lang="ja">-</div>
                 <button type="button" id="type-star-btn" class="quiz-star-btn" onclick="toggleCurrentTypingStar(event)" title="Thêm vào từ cần chú ý (Phím tắt: Shift)">☆</button>
             </div>
             <div class="quiz-hint-wrapper" id="type-hint-wrapper">
@@ -1312,7 +1316,7 @@
             <!-- Hộp câu ví dụ & dịch hiển thị sau khi gõ từ -->
             <div id="type-example-box" class="type-example-box" style="display: none;">
                 <div class="example-jp">
-                    <span id="type-example-jp"></span>
+                    <span id="type-example-jp" lang="ja"></span>
                     <button type="button" class="audio-btn" style="width:22px; height:22px; font-size:10px;" onclick="speakExampleJpText(event, 'type-example-jp')">🔊</button>
                 </div>
                 <div id="type-example-vi" class="example-vi-text"></div>
@@ -1377,15 +1381,15 @@
 <div id="kanji-popup" class="modal-overlay" onclick="closeKanjiPopup()">
     <div class="modal-content" onclick="event.stopPropagation()">
         <span class="modal-close" onclick="closeKanjiPopup()">&times;</span>
-        <div id="modal-kanji-text" class="modal-kanji"></div>
+        <div id="modal-kanji-text" class="modal-kanji" lang="ja"></div>
         <div id="modal-hanviet-text" class="modal-hanviet"></div>
-        <div id="modal-kana-text" class="modal-kana"></div>
+        <div id="modal-kana-text" class="modal-kana" lang="ja"></div>
         <div id="modal-meaning-text" class="modal-meaning"></div>
         
         <!-- Hộp câu ví dụ ở Popup xem chi tiết -->
         <div id="modal-example-box" class="example-box" style="display: none; margin-bottom: 12px;">
             <div class="example-jp">
-                <span id="modal-example-jp"></span>
+                <span id="modal-example-jp" lang="ja"></span>
                 <button class="audio-btn" style="width:24px; height:24px; font-size:10px;" onclick="speakExampleJpText(event, 'modal-example-jp')">🔊</button>
             </div>
             <div class="example-vi-container">
@@ -1983,7 +1987,7 @@
         const meta = document.getElementById('meta-theme-color');
         if (!meta) return;
         const theme = document.documentElement.getAttribute('data-theme') || 'dark';
-        const fallback = theme === 'light' ? '#F0F7FF' : '#0E1A2B';
+        const fallback = theme === 'light' ? '#F6F5F2' : '#141518';
         const rawBg = getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim();
         meta.setAttribute('content', rawBg ? rgb2hex(rawBg) : fallback);
     }
@@ -2100,12 +2104,32 @@
         return /[\u3040-\u309f\u30a0-\u30ff]/.test(wordText);
     }
 
+    function escapeRegExp(str) {
+        return str.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+    }
+
+    function matchesWholeWord(text, keyword) {
+        if (!text || !keyword) return false;
+        const escaped = escapeRegExp(keyword);
+        // Nếu từ khóa chứa ký tự tiếng Nhật (Kanji/Hiragana/Katakana) thì giữ tìm kiếm chuỗi con như cũ
+        if (/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9faf]/.test(keyword)) {
+            return text.toLowerCase().includes(keyword.toLowerCase());
+        }
+        // Với tiếng Việt / Latin: chỉ khớp trọn từ (không dính vào giữa từ khác như "thành", "hành")
+        const regex = new RegExp(`(^|[^\\p{L}\\p{N}_])(${escaped})(?=$|[^\\p{L}\\p{N}_])`, 'iu');
+        return regex.test(text);
+    }
+
     function highlightSearchKeyword(text, keyword) {
         if (!text) return '---';
         if (!keyword) return text;
-        const escapedKeyword = keyword.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
-        const regex = new RegExp(`(${escapedKeyword})`, 'gi');
-        return text.replace(regex, `<mark class="highlight-word">$1</mark>`);
+        const escapedKeyword = escapeRegExp(keyword);
+        if (/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9faf]/.test(keyword)) {
+            const regex = new RegExp(`(${escapedKeyword})`, 'gi');
+            return text.replace(regex, `<mark class="highlight-word">$1</mark>`);
+        }
+        const regex = new RegExp(`(^|[^\\p{L}\\p{N}_])(${escapedKeyword})(?=$|[^\\p{L}\\p{N}_])`, 'giu');
+        return text.replace(regex, `$1<mark class="highlight-word">$2</mark>`);
     }
 
     function highlightInSentence(sentence, keyword) {
@@ -3090,12 +3114,12 @@
 
                 if (isKanaOnly && !isKanaOnlyWord(w)) return;
                 
-                const kj = (w.kanji || '').toLowerCase(); 
-                const hv = (w.hanviet || autoTranslateHanViet(w.kanji)).toLowerCase();
-                const mn = (w.meaning || '').toLowerCase(); 
-                const kn = (w.kana || '').toLowerCase();
+                const kj = w.kanji || ''; 
+                const hv = w.hanviet || autoTranslateHanViet(w.kanji);
+                const mn = w.meaning || ''; 
+                const kn = w.kana || '';
                 
-                if (keyword && !kj.includes(keyword) && !hv.includes(keyword) && !mn.includes(keyword) && !kn.includes(keyword)) return; 
+                if (keyword && !matchesWholeWord(kj, keyword) && !matchesWholeWord(hv, keyword) && !matchesWholeWord(mn, keyword) && !matchesWholeWord(kn, keyword)) return; 
 
                 matchedCount += 1;
                 let tr = document.createElement('tr');
