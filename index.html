@@ -1378,7 +1378,7 @@
 </div>
 
 <!-- Modal Từ Vựng -->
-<div id="kanji-popup" class="modal-overlay" onclick="closeKanjiPopup()">
+<div id="kanji-popup" class="modal-overlay" style="z-index: 2100;" onclick="closeKanjiPopup()">
     <div class="modal-content" onclick="event.stopPropagation()">
         <span class="modal-close" onclick="closeKanjiPopup()">&times;</span>
         <div id="modal-kanji-text" class="modal-kanji" lang="ja"></div>
@@ -1426,6 +1426,7 @@
                 <thead style="position: sticky; top: 0; background: var(--blur-bg); z-index: 10;">
                     <tr>
                         <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Từ vựng</th>
+                        <th style="padding: 8px 4px; border-bottom: 1px solid var(--border-color); text-align: center;">⭐</th>
                         <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Đã nhập</th>
                         <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">Cách đọc đúng</th>
                         <th style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); text-align: center;">Thời gian</th>
@@ -1958,7 +1959,7 @@
 
     function getTypingWordKey(w) {
         if (!w) return '';
-        return `${w.kanji || ''}||${w.kana || ''}`;
+        return w._typeUid || `${w.kanji || ''}||${w.kana || ''}`;
     }
 
     window.onload = () => { 
@@ -2291,9 +2292,10 @@
 
             let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
             if (candidates.length === 0) candidates = [...currentList];
-            const remaining = candidates.filter(w => !typedWordKeys.has(getTypingWordKey(w)));
+            const poolWithUid = candidates.map((w, idx) => ({ ...w, _typeUid: `${idx}__${w.kanji || ''}||${w.kana || ''}` }));
+            const remaining = poolWithUid.filter(w => !typedWordKeys.has(w._typeUid));
             typingPool = shuffleArray(remaining);
-            typingSessionTotal = Math.max(candidates.length, typedWordKeys.size + typingPool.length);
+            typingSessionTotal = Math.max(poolWithUid.length, typedWordKeys.size + typingPool.length);
             updateTypingProgressUI();
 
             filterManagerList();
@@ -2726,8 +2728,8 @@
         stopAndResetTypingTimers();
         let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
         if (candidates.length === 0) candidates = [...currentList];
-        typingSessionTotal = candidates.length;
-        typingPool = shuffleArray(candidates);
+        typingPool = shuffleArray(candidates.map((w, idx) => ({ ...w, _typeUid: `${idx}__${w.kanji || ''}||${w.kana || ''}` })));
+        typingSessionTotal = typingPool.length;
         updateTypingStatsUI(); 
         updateTypingProgressUI();
         loadNextType(); 
@@ -3015,7 +3017,7 @@
         }
         tbody.innerHTML = '';
         if (typeHistoryList.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--text-muted);">Chưa có lịch sử gõ từ.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">Chưa có lịch sử gõ từ.</td></tr>`;
         } else {
             const statusOrder = { 'Bỏ Qua': 0, 'Qua': 0, 'Sai': 1, 'Đúng': 2 };
             const sortedHistory = [...typeHistoryList].sort((a, b) => {
@@ -3027,6 +3029,8 @@
                 return timeB - timeA;
             });
 
+            const sheetWords = db[currentSheetName] || [];
+
             sortedHistory.forEach(h => {
                 const statusColor = h.status === 'Đúng'
                     ? 'var(--success)'
@@ -3037,10 +3041,15 @@
                     ? `<span class="history-time-slow">${timeStr}</span>`
                     : timeStr;
 
+                const wordIndex = sheetWords.findIndex(w => w.kanji === h.word && (w.kana || w.kanji) === h.kana);
+                const fallbackIndex = wordIndex !== -1 ? wordIndex : sheetWords.findIndex(w => w.kanji === h.word);
+                const isStarred = fallbackIndex !== -1 ? !!sheetWords[fallbackIndex].starred : false;
+
                 let tr = document.createElement('tr');
                 if (isSlow) tr.className = 'history-row-slow';
                 tr.innerHTML = `
-                    <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); font-weight:bold;">${h.word}</td>
+                    <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); font-weight:bold; cursor:pointer; text-decoration: underline dotted;" onclick="showKanjiPopupFromHistory('${currentSheetName}', ${fallbackIndex})">${h.word}</td>
+                    <td style="padding: 8px 4px; border-bottom: 1px solid var(--border-color); text-align: center; cursor: pointer; font-size: 14px;" onclick="event.stopPropagation(); toggleStarFromHistory('${currentSheetName}', ${fallbackIndex}, this)">${isStarred ? '⭐' : '☆'}</td>
                     <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color);">${renderDiff(h.input, h.kana)}</td>
                     <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); color: var(--primary);">${renderCorrectDiff(h.input, h.kana)}</td>
                     <td style="padding: 8px 6px; border-bottom: 1px solid var(--border-color); text-align: center; color: var(--text-muted); font-variant-numeric: tabular-nums;">${timeHtml}</td>
@@ -3050,6 +3059,34 @@
             });
         }
         document.getElementById('typing-history-modal').style.display = 'flex';
+    }
+
+    function toggleStarFromHistory(sheetName, index, cellEl) {
+        if (index < 0) return;
+        const listData = db[sheetName] || [];
+        const word = listData[index];
+        if (!word) return;
+
+        word.starred = !word.starred;
+        saveToLocalStorage();
+        if (cellEl) {
+            cellEl.innerText = word.starred ? '⭐' : '☆';
+        }
+        if (typeCurrent && typeCurrent.kanji === word.kanji && (typeCurrent.kana || '') === (word.kana || '')) {
+            typeCurrent.starred = word.starred;
+        }
+        updateStarUI();
+        updateTypingStarUI();
+        filterManagerList();
+        showShortcutToast(word.starred ? `⭐ Đã lưu ý: ${word.kanji}` : `☆ Đã bỏ lưu ý: ${word.kanji}`);
+    }
+
+    function showKanjiPopupFromHistory(sheetName, index) {
+        if (index < 0) return;
+        if (currentSheetName !== sheetName) {
+            currentSheetName = sheetName;
+        }
+        showKanjiPopup(index);
     }
 
     function closeTypingHistory() {
