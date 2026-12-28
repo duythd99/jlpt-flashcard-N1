@@ -1002,6 +1002,10 @@
         .vocab-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
         .vocab-table th, .vocab-table td { padding: 8px 4px; border-bottom: 1px solid var(--border-color); vertical-align: middle; white-space: nowrap; }
         .vocab-table th { background: var(--primary); color: #FFFFFF; position: sticky; top: 0; z-index: 100; font-weight: 600; }
+        :root[data-theme="light"] .vocab-table tbody tr:nth-child(even) { background-color: rgba(74, 123, 208, 0.045); }
+        :root[data-theme="dark"] .vocab-table tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.035); }
+        :root[data-theme="light"] .vocab-table tbody tr:hover { background-color: rgba(74, 123, 208, 0.09); }
+        :root[data-theme="dark"] .vocab-table tbody tr:hover { background-color: rgba(115, 162, 245, 0.09); }
         
         .vocab-table th:first-child, .vocab-table td:first-child { text-align: center; font-weight: bold; box-sizing: border-box; padding-left: 3px; padding-right: 3px; }
         .vocab-table th:nth-child(2), .vocab-table td:nth-child(2),
