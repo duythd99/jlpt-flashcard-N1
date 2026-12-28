@@ -512,7 +512,7 @@
             white-space: normal;
         }
         body.layout-desktop .modal-content {
-            max-width: 480px;
+            max-width: 580px;
         }
 
         .controls-row { 
@@ -986,6 +986,7 @@
             color: var(--primary);
             border-color: var(--primary);
         }
+
         .manager-count-badge {
             font-size: 11.5px;
             font-weight: 700;
@@ -1030,6 +1031,8 @@
         body:not(.layout-ipad):not(.layout-desktop) .vocab-table td:last-child { min-width: 0; }
 
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+        #kanji-popup.hover-mode { background-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }
+        #kanji-popup.hover-mode .modal-content { pointer-events: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
         .modal-content { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; padding: 24px 16px; text-align: center; position: relative; width: 88%; max-width: 365px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 2011; max-height: 90vh; overflow-y: auto;}
         .modal-close { position: absolute; top: 8px; right: 14px; font-size: 20px; cursor: pointer; color: var(--text-muted); }
         
@@ -1355,6 +1358,9 @@
                 <h3 id="manager-title" style="margin:0; font-size:12.5px; color:var(--text-color); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Danh sách</h3>
                 <label id="kana-only-label" class="kana-only-filter" title="Chỉ hiển thị từ vựng Hiragana và Katakana (không có Kanji)">
                     <input type="checkbox" id="only-kana-only" onchange="filterManagerList()"> あ/ア Không Kanji
+                </label>
+                <label id="hide-meaning-label" class="kana-only-filter" title="Ẩn/hiện nghĩa tiếng Việt của câu dịch ví dụ khi xem popup và flashcard">
+                    <input type="checkbox" id="toggle-hide-meaning" onchange="toggleHideMeaningList()"> 👁️‍🗨️ Ẩn nghĩa câu dịch
                 </label>
             </div>
             <span id="manager-count" class="manager-count-badge">Tổng: 0 từ</span>
@@ -2294,8 +2300,7 @@
             currentList = filtered;
             if (activeWordIndex >= currentList.length) activeWordIndex = 0;
 
-            let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
-            if (candidates.length === 0) candidates = [...currentList];
+            let candidates = [...currentList];
             const poolWithUid = candidates.map((w, idx) => ({ ...w, _typeUid: `${idx}__${w.kanji || ''}||${w.kana || ''}` }));
             const remaining = poolWithUid.filter(w => !typedWordKeys.has(w._typeUid));
             typingPool = shuffleArray(remaining);
@@ -2506,7 +2511,9 @@
             document.getElementById('fc-example-jp').innerHTML = highlightInSentence(word.exampleJp || "---", word.kanji);
             const viEl = document.getElementById('fc-example-vi');
             viEl.innerText = word.exampleVi || "---";
-            viEl.classList.remove('revealed'); 
+            const hideMeaningInput = document.getElementById('toggle-hide-meaning');
+            const shouldHideSentenceVi = !!(hideMeaningInput && hideMeaningInput.checked);
+            viEl.classList.toggle('revealed', !shouldHideSentenceVi); 
             exBox.style.display = 'block';
         } else {
             exBox.style.display = 'none';
@@ -2730,8 +2737,7 @@
         typedWordKeys.clear();
         typingStats = { correct: 0, wrong: 0, total: 0 }; 
         stopAndResetTypingTimers();
-        let candidates = currentList.filter(w => /[\u4e00-\u9faf]/.test(w.kanji));
-        if (candidates.length === 0) candidates = [...currentList];
+        let candidates = [...currentList];
         typingPool = shuffleArray(candidates.map((w, idx) => ({ ...w, _typeUid: `${idx}__${w.kanji || ''}||${w.kana || ''}` })));
         typingSessionTotal = typingPool.length;
         updateTypingStatsUI(); 
@@ -2981,25 +2987,38 @@
         typedWordKeys.add(getTypingWordKey(typeCurrent));
         updateTypingProgressUI();
 
+        const hasKanji = /[\u4e00-\u9faf]/.test(typeCurrent.kanji || '');
+        const hasReading = Boolean((typeCurrent.kana || '').trim());
+        const isNoKanjiSkipCorrect = !hasKanji || !hasReading;
         const correctKana = typeCurrent.kana || typeCurrent.kanji;
 
-        typingStats.total += 1; 
-        typingStats.wrong += 1; 
-        updateTypingStatsUI();
-        markWordAgainFromTyping(typeCurrent);
-
+        typingStats.total += 1;
         const fb = document.getElementById('type-feedback');
         fb.classList.remove('is-correct-box', 'is-wrong-box');
         i.classList.remove('input-correct', 'input-wrong');
         fb.style.fontSize = '20px';
-        fb.style.color = 'var(--text-muted)';
-        fb.innerHTML = `<div class="type-feedback-main"><span>Đáp án:</span><span class="type-answer-highlight">${correctKana}</span></div>`;
+
+        if (isNoKanjiSkipCorrect) {
+            typingStats.correct += 1;
+            updateTypingStatsUI();
+            removeWordAgainFromTyping(typeCurrent);
+            i.classList.add('input-correct');
+            fb.classList.add('is-correct-box');
+            fb.style.color = 'var(--text-color)';
+            fb.innerHTML = `<div class="type-feedback-main"><span class="type-status-correct">✅ Đúng!</span><span class="type-answer-highlight is-correct">${correctKana}</span></div>`;
+            typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: '(Bỏ qua)', timeMs: wordTimeMs, status: 'Đúng', color: 'var(--text-color)' });
+        } else {
+            typingStats.wrong += 1;
+            updateTypingStatsUI();
+            markWordAgainFromTyping(typeCurrent);
+            fb.style.color = 'var(--text-muted)';
+            fb.innerHTML = `<div class="type-feedback-main"><span>Đáp án:</span><span class="type-answer-highlight">${correctKana}</span></div>`;
+            typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: '(Bỏ qua)', timeMs: wordTimeMs, status: 'Bỏ Qua', color: '#FACC15' });
+        }
         document.getElementById('type-hint').classList.add('revealed');
 
         renderTypingExample(typeCurrent);
         alignTypingCardForPhoneKeyboard();
-        
-        typeHistoryList.unshift({ word: typeCurrent.kanji, kana: correctKana, input: '(Bỏ qua)', timeMs: wordTimeMs, status: 'Bỏ Qua', color: '#FACC15' });
 
         speakJapaneseText(null, correctKana, () => {
             loadNextType();
@@ -3125,6 +3144,17 @@
         return html;
     }
 
+    function toggleHideMeaningList() {
+        const hideMeaningInput = document.getElementById('toggle-hide-meaning');
+        const isHide = !!(hideMeaningInput && hideMeaningInput.checked);
+        const label = document.getElementById('hide-meaning-label');
+        if (label) label.classList.toggle('active', isHide);
+        const modalVi = document.getElementById('modal-example-vi');
+        if (modalVi) modalVi.classList.toggle('revealed', !isHide);
+        const fcVi = document.getElementById('fc-example-vi');
+        if (fcVi) fcVi.classList.toggle('revealed', !isHide);
+    }
+
     function renderManagerList() {
         document.getElementById('manager-title').innerText = `Bài học: ${currentSheetName}`; filterManagerList(); 
     }
@@ -3138,6 +3168,11 @@
         const isKanaOnly = !!(kanaOnlyInput && kanaOnlyInput.checked);
         const kanaOnlyLabel = document.getElementById('kana-only-label');
         if (kanaOnlyLabel) kanaOnlyLabel.classList.toggle('active', isKanaOnly);
+        const hideMeaningInput = document.getElementById('toggle-hide-meaning');
+        const isHideMeaning = !!(hideMeaningInput && hideMeaningInput.checked);
+        const hideMeaningLabel = document.getElementById('hide-meaning-label');
+        if (hideMeaningLabel) hideMeaningLabel.classList.toggle('active', isHideMeaning);
+
         let matchedCount = 0;
         
         for (const sheetName in db) {
@@ -3174,7 +3209,6 @@
                     }
                     showKanjiPopup(index);
                 };
-                
                 const positionAnnotation = keyword ? `<div style="text-align:center;">${index + 2}<br><small style="color:var(--text-muted);font-size:9px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48px;">${sheetName}</small></div>` : `${index + 2}`;
 
                 const actualHv = w.hanviet || autoTranslateHanViet(w.kanji);
@@ -3187,10 +3221,80 @@
                     <td>${positionAnnotation}</td>
                     <td onclick="event.stopPropagation(); toggleStarFromList('${sheetName}', ${index})">${w.starred ? '⭐' : '☆'}</td>
                     <td>${w.flipCount || 0}</td>
-                    <td style="font-weight: bold; color: var(--text-color); text-decoration: underline dotted;">${displayKanji}</td>
+                    <td class="vocab-word-cell" style="font-weight: bold; color: var(--text-color); text-decoration: underline dotted;">${displayKanji}</td>
                     <td style="color: var(--primary); font-weight: bold; text-transform: uppercase;">${displayHanviet}</td>
                     <td>${displayKana}</td>
                     <td>${displayMeaning}</td>`;
+
+                const vocabCell = tr.querySelector('td.vocab-word-cell');
+                if (vocabCell) {
+                    const startListPopupTimer = () => {
+                        if (window._listHoverPopupTimer) clearTimeout(window._listHoverPopupTimer);
+                        const popupEl = document.getElementById('kanji-popup');
+                        if (popupEl && popupEl.classList.contains('hover-mode')) {
+                            closeKanjiPopup();
+                        }
+                        window._listHoverPopupTimer = setTimeout(() => {
+                            if (currentSheetName !== sheetName) {
+                                currentSheetName = sheetName;
+                            }
+                            window._listTouchPopupOpened = true;
+                            showKanjiPopup(index, true);
+                        }, 300);
+                    };
+                    const cancelListPopupTimer = () => {
+                        if (window._listHoverPopupTimer) {
+                            clearTimeout(window._listHoverPopupTimer);
+                            window._listHoverPopupTimer = null;
+                        }
+                        const popupEl = document.getElementById('kanji-popup');
+                        if (popupEl && popupEl.classList.contains('hover-mode')) {
+                            closeKanjiPopup();
+                        }
+                    };
+
+                    // Laptop / Desktop: rà chuột
+                    vocabCell.onmouseenter = () => {
+                        if (!document.body.classList.contains('layout-desktop')) return;
+                        window._listTouchPopupOpened = false;
+                        startListPopupTimer();
+                    };
+                    vocabCell.onmouseleave = () => {
+                        if (!document.body.classList.contains('layout-desktop')) return;
+                        cancelListPopupTimer();
+                    };
+
+                    // Điện thoại & iPad: giữ tay (thả tay tự tắt popup)
+                    vocabCell.ontouchstart = () => {
+                        if (document.body.classList.contains('layout-desktop')) return;
+                        window._listTouchPopupOpened = false;
+                        startListPopupTimer();
+                    };
+                    vocabCell.ontouchend = (e) => {
+                        if (document.body.classList.contains('layout-desktop')) return;
+                        const wasOpened = window._listTouchPopupOpened;
+                        cancelListPopupTimer();
+                        if (wasOpened) {
+                            e.preventDefault();
+                            window._listTouchPopupOpened = false;
+                        }
+                    };
+                    vocabCell.ontouchcancel = () => {
+                        if (document.body.classList.contains('layout-desktop')) return;
+                        cancelListPopupTimer();
+                        window._listTouchPopupOpened = false;
+                    };
+                    vocabCell.ontouchmove = () => {
+                        if (document.body.classList.contains('layout-desktop')) return;
+                        cancelListPopupTimer();
+                        window._listTouchPopupOpened = false;
+                    };
+                    vocabCell.oncontextmenu = (e) => {
+                        if (!document.body.classList.contains('layout-desktop')) {
+                            e.preventDefault();
+                        }
+                    };
+                }
                 tbody.appendChild(tr);
             });
         }
@@ -3216,7 +3320,7 @@
         }
     }
 
-    function showKanjiPopup(index) {
+    function showKanjiPopup(index, isHover = false) {
         const listData = db[currentSheetName] || []; const word = listData[index]; if (!word) return;
         document.getElementById('modal-kanji-text').innerText = word.kanji;
         document.getElementById('modal-hanviet-text').innerText = word.hanviet || autoTranslateHanViet(word.kanji);
@@ -3228,16 +3332,24 @@
             document.getElementById('modal-example-jp').innerHTML = highlightInSentence(word.exampleJp || "---", word.kanji);
             const viModalEl = document.getElementById('modal-example-vi');
             viModalEl.innerText = word.exampleVi || "---";
-            viModalEl.classList.remove('revealed'); 
+            const hideMeaningInput = document.getElementById('toggle-hide-meaning');
+            const shouldHideSentenceVi = !!(hideMeaningInput && hideMeaningInput.checked);
+            viModalEl.classList.toggle('revealed', !shouldHideSentenceVi); 
             modalExBox.style.display = 'block';
         } else {
             modalExBox.style.display = 'none';
         }
 
-        document.getElementById('kanji-popup').style.display = 'flex';
+        const popupEl = document.getElementById('kanji-popup');
+        popupEl.classList.toggle('hover-mode', isHover);
+        popupEl.style.display = 'flex';
     }
 
-    function closeKanjiPopup() { document.getElementById('kanji-popup').style.display = 'none'; }
+    function closeKanjiPopup() {
+        const popupEl = document.getElementById('kanji-popup');
+        popupEl.classList.remove('hover-mode');
+        popupEl.style.display = 'none';
+    }
 </script>
 <script>
     document.getElementById('share-fab').addEventListener('click', openShareModal);
