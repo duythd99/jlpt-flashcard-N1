@@ -3207,7 +3207,7 @@
                         const full = db[currentSheetName] || [];
                         currentList = [...full];
                     }
-                    showKanjiPopup(index);
+                    showKanjiPopup(index, false, true);
                 };
                 const positionAnnotation = keyword ? `<div style="text-align:center;">${index + 2}<br><small style="color:var(--text-muted);font-size:9px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48px;">${sheetName}</small></div>` : `${index + 2}`;
 
@@ -3220,7 +3220,7 @@
                 tr.innerHTML = `
                     <td>${positionAnnotation}</td>
                     <td onclick="event.stopPropagation(); toggleStarFromList('${sheetName}', ${index})">${w.starred ? '⭐' : '☆'}</td>
-                    <td>${w.flipCount || 0}</td>
+                    <td data-view-sheet="${sheetName}" data-view-index="${index}">${w.flipCount || 0}</td>
                     <td class="vocab-word-cell" style="font-weight: bold; color: var(--text-color); text-decoration: underline dotted;">${displayKanji}</td>
                     <td style="color: var(--primary); font-weight: bold; text-transform: uppercase;">${displayHanviet}</td>
                     <td>${displayKana}</td>
@@ -3239,7 +3239,7 @@
                                 currentSheetName = sheetName;
                             }
                             window._listTouchPopupOpened = true;
-                            showKanjiPopup(index, true);
+                            showKanjiPopup(index, true, true);
                         }, 300);
                     };
                     const cancelListPopupTimer = () => {
@@ -3320,8 +3320,18 @@
         }
     }
 
-    function showKanjiPopup(index, isHover = false) {
+    function showKanjiPopup(index, isHover = false, countView = false) {
         const listData = db[currentSheetName] || []; const word = listData[index]; if (!word) return;
+
+        if (countView) {
+            word.flipCount = (word.flipCount || 0) + 1;
+            saveToLocalStorage();
+            const viewCell = document.querySelector(`#vocab-list-tbody td[data-view-sheet="${CSS.escape(currentSheetName)}"][data-view-index="${index}"]`);
+            if (viewCell) viewCell.innerText = word.flipCount;
+            if (currentList[activeWordIndex] && currentList[activeWordIndex].kanji === word.kanji && (currentList[activeWordIndex].kana || '') === (word.kana || '')) {
+                document.querySelectorAll('.eye-icon').forEach(el => el.innerText = `👁️ ${word.flipCount}`);
+            }
+        }
         document.getElementById('modal-kanji-text').innerText = word.kanji;
         document.getElementById('modal-hanviet-text').innerText = word.hanviet || autoTranslateHanViet(word.kanji);
         document.getElementById('modal-kana-text').innerText = word.kana ? `[ ${word.kana} ]` : '';
