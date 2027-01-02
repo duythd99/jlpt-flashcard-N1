@@ -3230,22 +3230,44 @@
                 if (vocabCell) {
                     const startListPopupTimer = () => {
                         if (window._listHoverPopupTimer) clearTimeout(window._listHoverPopupTimer);
+                        if (window._listViewCountTimer) clearTimeout(window._listViewCountTimer);
                         const popupEl = document.getElementById('kanji-popup');
                         if (popupEl && popupEl.classList.contains('hover-mode')) {
                             closeKanjiPopup();
                         }
+                        // Hiện popup sau 300ms (chưa cộng lượt xem)
                         window._listHoverPopupTimer = setTimeout(() => {
                             if (currentSheetName !== sheetName) {
                                 currentSheetName = sheetName;
                             }
                             window._listTouchPopupOpened = true;
-                            showKanjiPopup(index, true, true);
+                            showKanjiPopup(index, true, false);
                         }, 300);
+                        // Cộng lượt xem riêng sau 3s (3000ms)
+                        window._listViewCountTimer = setTimeout(() => {
+                            if (currentSheetName !== sheetName) {
+                                currentSheetName = sheetName;
+                            }
+                            const listData = db[sheetName] || [];
+                            const word = listData[index];
+                            if (!word) return;
+                            word.flipCount = (word.flipCount || 0) + 1;
+                            saveToLocalStorage();
+                            const viewCell = document.querySelector(`#vocab-list-tbody td[data-view-sheet="${CSS.escape(sheetName)}"][data-view-index="${index}"]`);
+                            if (viewCell) viewCell.innerText = word.flipCount;
+                            if (currentList[activeWordIndex] && currentList[activeWordIndex].kanji === word.kanji && (currentList[activeWordIndex].kana || '') === (word.kana || '')) {
+                                document.querySelectorAll('.eye-icon').forEach(el => el.innerText = `👁️ ${word.flipCount}`);
+                            }
+                        }, 3000);
                     };
                     const cancelListPopupTimer = () => {
                         if (window._listHoverPopupTimer) {
                             clearTimeout(window._listHoverPopupTimer);
                             window._listHoverPopupTimer = null;
+                        }
+                        if (window._listViewCountTimer) {
+                            clearTimeout(window._listViewCountTimer);
+                            window._listViewCountTimer = null;
                         }
                         const popupEl = document.getElementById('kanji-popup');
                         if (popupEl && popupEl.classList.contains('hover-mode')) {
